@@ -21,6 +21,25 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
 
   const loadAccount = () => api("/api/kroger/account").then(setAccount).catch((e) => setError(e.message));
   useEffect(() => { loadAccount(); }, []);
+  // While the shopper signs in on Kroger (another tab), poll until connected.
+  useEffect(() => {
+    if (!account?.connecting) return undefined;
+    const t = setInterval(loadAccount, 2500);
+    return () => clearInterval(t);
+  }, [account?.connecting]);
+
+  async function connectAccount() {
+    setError("");
+    const tab = window.open("about:blank", "_blank"); // opened in the click so popup blockers allow it
+    try {
+      const r = await api("/api/kroger/account/connect", {});
+      if (tab) tab.location.href = r.open_url; else window.open(r.open_url, "_blank");
+      await loadAccount();
+    } catch (e) {
+      if (tab) tab.close();
+      setError(e.message);
+    }
+  }
   useEffect(() => { setPreview(null); }, [modality]);
 
   const live = final?.data_source === "live";
@@ -63,7 +82,7 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
             <ol className="flow">
               <li className={flowState(0)}><span className="n">1</span><div><b>Connect your Kroger account</b>
                 <div className="muted small">You sign in on Kroger's own page and allow ShopSpec to add items (scope <code>cart.basic:write</code>). ShopSpec never sees your password.</div>
-                <AccountState account={account} live={live} onRefresh={loadAccount} />
+                <AccountState account={account} live={live} onRefresh={loadAccount} onConnect={connectAccount} />
               </div></li>
               <li className={flowState(1)}><span className="n">2</span><div><b>Fresh preview</b>
                 <div className="muted small">Each product is re-read from Kroger: price, stock and {modality === "PICKUP" ? "pickup" : "delivery"} availability.</div>
@@ -129,7 +148,7 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
   );
 }
 
-function AccountState({ account, live, onRefresh }) {
+function AccountState({ account, live, onRefresh, onConnect }) {
   if (!account) return <div className="muted small" style={{ marginTop: 6 }}>Checking…</div>;
   if (!account.available) {
     return <div className="note" style={{ marginTop: 8 }}>This hosted demo cannot hold Kroger accounts, so sending to a real cart only works when ShopSpec runs on your own computer. Use the kroger.com links instead.</div>;
@@ -140,11 +159,22 @@ function AccountState({ account, live, onRefresh }) {
   if (account.authorized) {
     return <div style={{ marginTop: 6 }}><Pill kind="ok">{Icon.check} Kroger account connected</Pill></div>;
   }
+  if (account.connecting) {
+    return (
+      <div className="stack" style={{ marginTop: 8, gap: 6 }}>
+        <div className="row-actions"><span className="spinner" aria-hidden="true" /><span className="small">Waiting for you to sign in on Kroger in the new tab…</span></div>
+        <div className="muted small">Click “Continue to Kroger” there, sign in, and allow access. This page updates by itself.</div>
+      </div>
+    );
+  }
   return (
     <div className="stack" style={{ marginTop: 8, gap: 6 }}>
-      <div className="muted small">{account.reason || "Not connected yet."} Run this on the server machine, sign in on Kroger, then refresh:</div>
-      <code className="cmd">{account.connect_command}</code>
-      <div><button className="btn ghost small" onClick={onRefresh}>I connected, check again</button></div>
+      {account.connect_error && <div className="err">Last sign-in did not finish: {account.connect_error}</div>}
+      <div><button className="btn small" onClick={onConnect}>Connect Kroger account</button></div>
+      <details className="muted small"><summary style={{ fontWeight: 400 }}>Or from a terminal</summary>
+        <code className="cmd" style={{ marginTop: 6 }}>{account.connect_command}</code>
+        <button className="btn ghost small" style={{ marginTop: 6 }} onClick={onRefresh}>I connected, check again</button>
+      </details>
     </div>
   );
 }

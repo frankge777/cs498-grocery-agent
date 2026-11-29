@@ -178,6 +178,11 @@ def kroger_account_status() -> dict:
     return _call(real_cart_service.status)
 
 
+@app.post("/api/kroger/account/connect")
+def kroger_account_connect() -> dict:
+    return _call(real_cart_service.connect)
+
+
 @app.post("/api/kroger/cart/prepare")
 def kroger_cart_prepare(request: RealCartPrepareRequest) -> dict:
     return _call(real_cart_service.prepare, request.steps, request.modality)
