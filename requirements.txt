@@ -2,3 +2,4 @@
 fastapi>=0.115,<1
 openai>=1.54,<2
 certifi>=2024.2.2
+cryptography>=42,<47

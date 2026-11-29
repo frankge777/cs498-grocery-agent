@@ -5,6 +5,7 @@ Local:  .venv/bin/uvicorn api.index:app --reload --port 8000
 
 from __future__ import annotations
 
+import html
 import os
 import sys
 from pathlib import Path
@@ -24,7 +25,8 @@ if not os.environ.get("SSL_CERT_FILE"):
     except ImportError:
         pass
 
-from fastapi import FastAPI, HTTPException, Query  # noqa: E402
+from fastapi import FastAPI, HTTPException, Query, Request, Response  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse  # noqa: E402
 from fastapi.responses import StreamingResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
@@ -32,6 +34,7 @@ from grocery_bench.kroger import KrogerAPIError  # noqa: E402
 from grocery_web import service  # noqa: E402
 from grocery_web import interactive_service  # noqa: E402
 from grocery_web import real_cart_service  # noqa: E402
+from grocery_web import kroger_web_auth  # noqa: E402
 from grocery_web.streaming import stream  # noqa: E402
 
 app = FastAPI(title="Grocery Agent API")
@@ -169,25 +172,99 @@ class RealCartPrepareRequest(BaseModel):
 
 
 class RealCartCommitRequest(BaseModel):
-    plan_id: str = Field(..., max_length=200)
-    confirm: str = Field(..., max_length=200)
+    plan_id: str = Field(..., max_length=200000)
+    confirm: str = Field(..., max_length=200000)
+
+
+# Real Kroger cart. Local server: the single-account loopback bridge
+# (real_cart_service). Hosted (Vercel): each visitor signs in with Kroger and
+# keeps their own encrypted token cookie (kroger_web_auth).
+def _web_mode() -> bool:
+    return not real_cart_service.available()
+
+
+def _base_url(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}"
+
+
+def _set(response: Response, name: str, value: str, max_age: int) -> None:
+    response.set_cookie(name, value, max_age=max_age, httponly=True, secure=True, samesite="lax", path="/api/kroger")
+
+
+def _apply(response: Response, cookies: dict) -> None:
+    for name, value in cookies.items():
+        _set(response, name, value, kroger_web_auth.AUTH_SECONDS)
+
+
+def _page(title: str, text: str, status: int = 200) -> HTMLResponse:
+    body = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            f"<title>{html.escape(title)}</title><body style='font:16px system-ui;max-width:520px;margin:15vh auto;padding:0 16px'>"
+            f"<h1 style='font-size:22px'>{html.escape(title)}</h1><p>{html.escape(text)}</p>"
+            "<script>setTimeout(function(){window.close()},1500)</script>")
+    return HTMLResponse(body, status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 @app.get("/api/kroger/account")
-def kroger_account_status() -> dict:
+def kroger_account_status(request: Request) -> dict:
+    if _web_mode():
+        return _call(kroger_web_auth.status, request.cookies.get(kroger_web_auth.AUTH_COOKIE))
     return _call(real_cart_service.status)
 
 
 @app.post("/api/kroger/account/connect")
 def kroger_account_connect() -> dict:
+    if _web_mode():
+        return {"status": "redirect", "open_url": "/api/kroger/login"}
     return _call(real_cart_service.connect)
 
 
+@app.get("/api/kroger/login")
+def kroger_login(request: Request):
+    url, cookie = _call(kroger_web_auth.login_url, _base_url(request))
+    response = RedirectResponse(url, status_code=303, headers={"Cache-Control": "no-store"})
+    _set(response, kroger_web_auth.OAUTH_COOKIE, cookie, kroger_web_auth.OAUTH_SECONDS)
+    return response
+
+
+@app.get("/api/kroger/callback")
+def kroger_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None,
+                    error: Optional[str] = None):
+    try:
+        auth = kroger_web_auth.complete(code, state, error, request.cookies.get(kroger_web_auth.OAUTH_COOKIE))
+    except (service.ServiceError, kroger_web_auth.AccountError) as failure:
+        response = _page("Kroger sign-in did not finish", f"{failure} You can close this tab.", 400)
+    else:
+        response = _page("Kroger account connected",
+                         "Nothing has been added to your cart. Go back to the ShopSpec tab; it updates by itself.")
+        _set(response, kroger_web_auth.AUTH_COOKIE, auth, kroger_web_auth.AUTH_SECONDS)
+    response.delete_cookie(kroger_web_auth.OAUTH_COOKIE, path="/api/kroger")
+    return response
+
+
+@app.post("/api/kroger/logout")
+def kroger_logout() -> Response:
+    response = JSONResponse({"authorized": False})
+    for name in (kroger_web_auth.AUTH_COOKIE, kroger_web_auth.SENT_COOKIE):
+        response.delete_cookie(name, path="/api/kroger")
+    return response
+
+
 @app.post("/api/kroger/cart/prepare")
-def kroger_cart_prepare(request: RealCartPrepareRequest) -> dict:
-    return _call(real_cart_service.prepare, request.steps, request.modality)
+def kroger_cart_prepare(body: RealCartPrepareRequest, request: Request) -> dict:
+    if _web_mode():
+        return _call(kroger_web_auth.prepare, body.steps, body.modality,
+                     request.cookies.get(kroger_web_auth.AUTH_COOKIE))
+    return _call(real_cart_service.prepare, body.steps, body.modality)
 
 
 @app.post("/api/kroger/cart/commit")
-def kroger_cart_commit(request: RealCartCommitRequest) -> dict:
-    return _call(real_cart_service.commit, request.plan_id, request.confirm)
+def kroger_cart_commit(body: RealCartCommitRequest, request: Request, response: Response) -> dict:
+    if _web_mode():
+        result, cookies = _call(kroger_web_auth.commit, body.plan_id, body.confirm,
+                                request.cookies.get(kroger_web_auth.AUTH_COOKIE),
+                                request.cookies.get(kroger_web_auth.SENT_COOKIE))
+        _apply(response, cookies)
+        return result
+    return _call(real_cart_service.commit, body.plan_id, body.confirm)

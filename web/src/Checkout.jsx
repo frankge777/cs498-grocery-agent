@@ -22,18 +22,33 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
   const loadAccount = () => api("/api/kroger/account").then(setAccount).catch((e) => setError(e.message));
   useEffect(() => { loadAccount(); }, []);
   // While the shopper signs in on Kroger (another tab), poll until connected.
+  const [waiting, setWaiting] = useState(false);
+  const polling = account?.connecting || (waiting && !account?.authorized);
   useEffect(() => {
-    if (!account?.connecting) return undefined;
-    const t = setInterval(loadAccount, 2500);
+    if (!polling) return undefined;
+    const started = Date.now();
+    const t = setInterval(() => {
+      if (Date.now() - started > 10 * 60 * 1000) { setWaiting(false); return; }
+      loadAccount();
+    }, 2500);
     return () => clearInterval(t);
-  }, [account?.connecting]);
+  }, [polling]);
+  useEffect(() => { if (account?.authorized) setWaiting(false); }, [account?.authorized]);
+
+  async function disconnect() {
+    await api("/api/kroger/logout", {}).catch(() => {});
+    setPreview(null); setReceipt(null);
+    loadAccount();
+  }
 
   async function connectAccount() {
     setError("");
     const tab = window.open("about:blank", "_blank"); // opened in the click so popup blockers allow it
     try {
       const r = await api("/api/kroger/account/connect", {});
-      if (tab) tab.location.href = r.open_url; else window.open(r.open_url, "_blank");
+      const url = new URL(r.open_url, window.location.origin).href;
+      if (tab) tab.location.href = url; else window.open(url, "_blank");
+      setWaiting(true);
       await loadAccount();
     } catch (e) {
       if (tab) tab.close();
@@ -55,6 +70,7 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
     try {
       const r = await api("/api/kroger/cart/commit", { plan_id: preview.plan_id, confirm: preview.plan_id });
       if (r.status === "needs_reconfirmation") { setPreview(r); setError("Prices or stock changed since the preview. Review the new preview and confirm again."); }
+      else if (r.status === "unknown") { setPreview(null); setError(r.error); }
       else { setReceipt(r); setPreview(null); }
     } catch (e) { setError(e.message); } finally { setBusy(""); }
   }
@@ -85,7 +101,7 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
                 {account?.available && !account?.authorized && (
                   <div className="small" style={{ marginTop: 4 }}>No Kroger account? <a href="https://www.kroger.com/signin" target="_blank" rel="noreferrer">Create one free on kroger.com ↗</a> (choose “Create Account”). Then return to this tab and press “Connect Kroger account”.</div>
                 )}
-                <AccountState account={account} live={live} onRefresh={loadAccount} onConnect={connectAccount} />
+                <AccountState account={account} live={live} waiting={polling} onRefresh={loadAccount} onConnect={connectAccount} onDisconnect={disconnect} />
               </div></li>
               <li className={flowState(1)}><span className="n">2</span><div><b>Fresh preview</b>
                 <div className="muted small">Each product is re-read from Kroger: price, stock and {modality === "PICKUP" ? "pickup" : "delivery"} availability.</div>
@@ -151,22 +167,28 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
   );
 }
 
-function AccountState({ account, live, onRefresh, onConnect }) {
+function AccountState({ account, live, waiting, onRefresh, onConnect, onDisconnect }) {
   if (!account) return <div className="muted small" style={{ marginTop: 6 }}>Checking…</div>;
   if (!account.available) {
-    return <div className="note" style={{ marginTop: 8 }}>This hosted demo cannot hold Kroger accounts, so sending to a real cart only works when ShopSpec runs on your own computer. Use the kroger.com links instead.</div>;
+    return <div className="note" style={{ marginTop: 8 }}>{account.reason || "Sending to a real Kroger cart is not available on this server."} Use the kroger.com links instead.</div>;
   }
   if (!live) {
     return <div className="note" style={{ marginTop: 8 }}>This cart was built from the frozen snapshot. Real Kroger cart submission needs live Kroger data: set <code>KROGER_CLIENT_ID</code> / <code>KROGER_CLIENT_SECRET</code> on the server and shop again.</div>;
   }
   if (account.authorized) {
-    return <div style={{ marginTop: 6 }}><Pill kind="ok">{Icon.check} Kroger account connected</Pill></div>;
+    return (
+      <div className="row-actions" style={{ marginTop: 6 }}>
+        <Pill kind="ok">{Icon.check} Kroger account connected</Pill>
+        {account.mode === "web" && <button className="btn ghost small" onClick={onDisconnect}>Disconnect</button>}
+      </div>
+    );
   }
-  if (account.connecting) {
+  if (waiting) {
     return (
       <div className="stack" style={{ marginTop: 8, gap: 6 }}>
         <div className="row-actions"><span className="spinner" aria-hidden="true" /><span className="small">Waiting for you to sign in on Kroger in the new tab…</span></div>
-        <div className="muted small">Click “Continue to Kroger” there, sign in, and allow access. This page updates by itself.</div>
+        <div className="muted small">{account.mode === "web" ? "Sign in on Kroger's page there and allow access." : "Click “Continue to Kroger” there, sign in, and allow access."} This page updates by itself.</div>
+        <div><button className="btn ghost small" onClick={onConnect}>Open the sign-in tab again</button></div>
       </div>
     );
   }
@@ -174,10 +196,12 @@ function AccountState({ account, live, onRefresh, onConnect }) {
     <div className="stack" style={{ marginTop: 8, gap: 6 }}>
       {account.connect_error && <div className="err">Last sign-in did not finish: {account.connect_error}</div>}
       <div><button className="btn small" onClick={onConnect}>Connect Kroger account</button></div>
-      <details className="muted small"><summary style={{ fontWeight: 400 }}>Or from a terminal</summary>
-        <code className="cmd" style={{ marginTop: 6 }}>{account.connect_command}</code>
-        <button className="btn ghost small" style={{ marginTop: 6 }} onClick={onRefresh}>I connected, check again</button>
-      </details>
+      {account.connect_command && (
+        <details className="muted small"><summary style={{ fontWeight: 400 }}>Or from a terminal</summary>
+          <code className="cmd" style={{ marginTop: 6 }}>{account.connect_command}</code>
+          <button className="btn ghost small" style={{ marginTop: 6 }} onClick={onRefresh}>I connected, check again</button>
+        </details>
+      )}
     </div>
   );
 }
