@@ -8,3 +8,4 @@ work
 tmp
 tests
 web/node_modules
+pyproject.toml
