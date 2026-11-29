@@ -5,12 +5,24 @@ Local:  .venv/bin/uvicorn api.index:app --reload --port 8000
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+# python.org builds on macOS ship without root certificates, so every HTTPS
+# call to Kroger fails with CERTIFICATE_VERIFY_FAILED. Use certifi's bundle
+# (installed with the openai/httpx dependency) unless one is configured.
+if not os.environ.get("SSL_CERT_FILE"):
+    try:
+        import certifi
+
+        os.environ["SSL_CERT_FILE"] = certifi.where()
+    except ImportError:
+        pass
 
 from fastapi import FastAPI, HTTPException, Query  # noqa: E402
 from fastapi.responses import StreamingResponse  # noqa: E402

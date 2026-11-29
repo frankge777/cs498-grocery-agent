@@ -1,3 +1,4 @@
 # Python deps for the Vercel backend (api/index.py). Local dev also needs uvicorn.
 fastapi>=0.115,<1
 openai>=1.54,<2
+certifi>=2024.2.2
