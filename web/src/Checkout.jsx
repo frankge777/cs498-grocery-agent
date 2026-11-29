@@ -82,7 +82,9 @@ export default function Checkout({ rounds, store, onOpen, onRestart }) {
             <ol className="flow">
               <li className={flowState(0)}><span className="n">1</span><div><b>Connect your Kroger account</b>
                 <div className="muted small">You sign in on Kroger's own page and allow ShopSpec to add items (scope <code>cart.basic:write</code>). ShopSpec never sees your password.</div>
-                <div className="small" style={{ marginTop: 4 }}>No Kroger account? <a href="https://www.kroger.com/signin" target="_blank" rel="noreferrer">Create one free on kroger.com ↗</a> (choose “Create Account”), then come back and connect.</div>
+                {account?.available && !account?.authorized && (
+                  <div className="small" style={{ marginTop: 4 }}>No Kroger account? <a href="https://www.kroger.com/signin" target="_blank" rel="noreferrer">Create one free on kroger.com ↗</a> (choose “Create Account”). Then return to this tab and press “Connect Kroger account”.</div>
+                )}
                 <AccountState account={account} live={live} onRefresh={loadAccount} onConnect={connectAccount} />
               </div></li>
               <li className={flowState(1)}><span className="n">2</span><div><b>Fresh preview</b>
