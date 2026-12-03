@@ -192,15 +192,34 @@ class GroceryEnv:
         del self.cart[product_id]
         return self._log_mutation("remove_from_cart", args, f"Removed {product_id}")
 
-    def ask_user(self, question: str) -> Observation:
-        args = {"question": question}
+    def ask_user(self, question: str, interaction: Optional[dict] = None) -> Observation:
+        args = {"question": question, **({"interaction": interaction} if interaction is not None else {})}
         self._begin_call("ask_user", args)
+        protocol = getattr(self, "shopper_protocol", None)
+        if interaction is not None:
+            if protocol is None:
+                return self._log("ask_user", args, Observation(False, "No structured shopper protocol configured"))
+            result = self._log("ask_user", args, protocol.respond(self, question, interaction))
+            self.trajectory[-1].update(shopper_protocol=(result.data or {}).get("protocol"),
+                shopper_answered=(result.data or {}).get("answered"), shopper_response=(result.data or {}).get("answer"))
+            return result
         topic = match_clarification_topic(self.scenario, question)
         if topic is None:
+            if protocol is not None:
+                shared = protocol.respond_text(self, question)
+                if shared is not None:
+                    result = self._log("ask_user", args, shared)
+                    self.trajectory[-1].update(shopper_protocol=shared.data["protocol"],
+                        shopper_answered=True, shopper_response=shared.data["answer"])
+                    return result
             obs = Observation(True, REPHRASE_ANSWER, {"answer": REPHRASE_ANSWER, "topic": None})
         else:
             obs = Observation(True, topic["answer"], {"answer": topic["answer"], "topic": topic["id"]})
-        return self._log("ask_user", args, obs)
+        result = self._log("ask_user", args, obs)
+        if protocol is not None:
+            self.trajectory[-1].update(shopper_protocol=protocol.data["protocol"],
+                shopper_answered=topic is not None, shopper_response=obs.message if topic else None)
+        return result
 
     def finish(self, message: str = "") -> Observation:
         args = {"message": message}

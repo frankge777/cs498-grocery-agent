@@ -1,0 +1,93 @@
+{
+  "captured_utc": "2026-12-03T06:30:09.074037+00:00",
+  "python": "3.9.6",
+  "git_head": "7951d9867608716ee4575cb26bc8aa7b319c81c8",
+  "model": {
+    "provider": "codex-cli",
+    "model": "gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "temperature": null,
+    "max_tokens": null,
+    "transport": "codex exec JSONL",
+    "protocol": "codex-json-actions-v3",
+    "fresh_session_per_call": true,
+    "native_tool_calls": false,
+    "api_cost_usd": null,
+    "limits_note": "CLI does not enforce the DeepSeek sampling/output-token settings",
+    "emulated_tool_calls": true,
+    "base_instructions": "stateless-json-inference-v1",
+    "external_capabilities_disabled": true,
+    "comparison_note": "JSON actions through isolated CLI, not native API tool calling"
+  },
+  "source_sha256": {
+    "docs/gpt-experiments.md": "1d2435f75ef8a692d6d87192eecfb77fb22cdccc93108647c5be59494abe5cac",
+    "scripts/render_model_comparison.py": "1cb34b80e98d36600fae672f991035e94ebbb1d208c27433c53ba30aab517c4a",
+    "scripts/retry_model_infrastructure.py": "32a9518bceb9db1511d8046af723dd93f03dd06f97cab55617b27441dd801b98",
+    "scripts/run_llm_experiments.py": "a09ca15591cb438bf3a99b760a281ec844b9dcd7d5fd31af13ac44a91d4e3b75",
+    "scripts/summarize_model_comparison.py": "1135873799ac1c36781c7449f2a9950fa5f545705a866251a8eb7890bf50f1b4",
+    "src/grocery_agent/__init__.py": "fd49e21153ab881a71e47f590650598c06525c57006a1042ca905bc5ee8b72b5",
+    "src/grocery_agent/agents.py": "bf8e06007a394ce5e3b23017b7c16eda5d2d8cf3913b354c400cdbf933faf71e",
+    "src/grocery_agent/bench_adapter.py": "ce484726154ee3c10db81b33b8bd2e2bcd60663f97506c098437522d4d08b67a",
+    "src/grocery_agent/catalog.py": "9c0d97bce333feef0bd58c5bbc868d2d2c4749022a6244c9cb350fe498077a31",
+    "src/grocery_agent/choices.py": "1f94bfcaa7542befc1a43778822a2845f0c776baf5c527fcf4e374cca6bd0912",
+    "src/grocery_agent/codex_llm.py": "8a82c1ecaa679f53b8bd49c333cc77bd456f3088060fae9e790e76137e7c7a2d",
+    "src/grocery_agent/discovery.py": "87f730ae40453c19c4382e4d45c61c12d66b53d98415c973350fdc317ae3a6a6",
+    "src/grocery_agent/environment.py": "753d5bbee73792ea4952476ffcd62aaa6ce73962a11ff8da56299a7fd78c9647",
+    "src/grocery_agent/evaluator.py": "dd48d25958194fdfccd78b5ff7e9ce304e6cda87dc98de3272750b7fb225a375",
+    "src/grocery_agent/experiment.py": "42c3e8cff9d727b6beb23a7bb3e5c2ab0015bb3746f954c9f232d2a49c4d2f73",
+    "src/grocery_agent/intent.py": "a5d13d58fa42adef48618634c48f1ed1cf30a5a9ade2143b5db9308954b74012",
+    "src/grocery_agent/intent_schema.py": "e3b51df116bd4b3c9ecf609ad14ddebf23bd5a99e682205a8191ef83973431e0",
+    "src/grocery_agent/interactive.py": "8fc2649b5dab5f84a56dbee06f191e9dfa62a11d56cc4906e4bd1bae1aa7eabe",
+    "src/grocery_agent/interactive_benchmark.py": "f0557eff21a48968676bcf3d4fbb4430deb36cd8e01a01e37c4d149171a48a20",
+    "src/grocery_agent/interactive_intent.py": "e7e63c67d9eee26e3f952249c280508ad6e548e07fad1d5601f6c4f7668441dc",
+    "src/grocery_agent/llm.py": "d6c5e9e0a93adb4d22ae437034720606f5e1a2db3394972a107247bb983709eb",
+    "src/grocery_agent/llm_agents.py": "6cec37a00e43b87345984777406bdd480c0561744ea3cd53cc9da06ddd65b2e1",
+    "src/grocery_agent/models.py": "040bf65fa6129b3e081bb1af5b6b371f809b1463a35b23aae13c5bb94cedc72e",
+    "src/grocery_agent/prompts.py": "9e0a4ab355984fe584ae5d9e3b9d6d5656b5b87f4bc441e2512b8b911ea602a3",
+    "src/grocery_agent/quantity_interpretation.py": "8a2a882aeda81c9332caaea377b7f8d408318814bac4be1f6b115d2e961ca3dc",
+    "src/grocery_agent/recommendation.py": "7405b8d7eb3ffd8f6dda6b4e348e1d9a5437bbea226d2099ad61276194c7debc",
+    "src/grocery_agent/simulated_user.py": "fe0f54fdad40679dfad85d1d6824041079197a78670d1872cdd61f4214dcc50d",
+    "src/grocery_bench/__init__.py": "af89349b0890e25b589ecbcbcdde4fe405c4493a32cf8fd2f6a53557fb6b86f3",
+    "src/grocery_bench/agents.py": "e464d7ffa6a8be8bc090a589be890180efec9ae0cf3a92e0de210fa8c5043fe0",
+    "src/grocery_bench/data.py": "9f0d4c242392ad60f59abc1bc89c0fb2de67e8bb0ef8087659d6650125553eac",
+    "src/grocery_bench/environment.py": "4adfce63d3eb331fd4e3c9c35aa48ca6de07a3d857a944f1deca089eb695cc01",
+    "src/grocery_bench/evaluator.py": "e2d7bbf43b4069c2f77c45d6f9f9365078d4d892e428b9dfc2b754c4cb3a672e",
+    "src/grocery_bench/kroger.py": "cdff599fec9ec60c76a42d261a426ad4c8a715de3ff1e60dbacbdeab225f5267",
+    "src/grocery_bench/runner.py": "af0446bb0e014535a9c92d8f032ff9ad624aa46390d49b969ab294286463b641",
+    "src/grocery_bench/tools.py": "be47a593c5d380ad28f10fe3de2b7d812149f3da80632df86534825ab2592f3d"
+  },
+  "catalog_sha256": "2fb65e82715d6b27c079984404052c5a1e4540ac843c6c0c7c49a1d8c89bcbce",
+  "scenarios_sha256": "590c01667f938ab7e3509da03539b94e548906fa1da99e128af37272cfa3442e",
+  "primary_run": "codex-json-gpt-5.6-luna/kroger",
+  "retry_policy": "Only infrastructure errors; retain first scored result, including failures",
+  "note": "Isolated CLI JSON actions; no live Kroger account or real cart writes. Reconnect replay decoder is in the archived retry runner.",
+  "data_snapshot_sha256": {
+    "benchmark/kroger_snapshots/02100946-20261116.json": "2fb65e82715d6b27c079984404052c5a1e4540ac843c6c0c7c49a1d8c89bcbce",
+    "benchmark/scenarios_kroger.json": "590c01667f938ab7e3509da03539b94e548906fa1da99e128af37272cfa3442e",
+    "benchmark/interactive_user_profiles_kroger.json": "f1dc17946967f8e46cadf2f14c6aa07d6efd1b54e7db81d17d97e97715372dc0"
+  },
+  "replay_commands": [
+    ".venv/bin/python scripts/run_llm_experiments.py --provider codex-json --model gpt-5.6-luna --reasoning-effort low --dataset kroger --agents direct_fc react ours recommended --runs 1 --workers 8 --output-root results/new_run",
+    ".venv/bin/python scripts/retry_model_infrastructure.py --run-dir results/new_run/codex-json-gpt-5.6-luna/kroger --workers 4 --attempts 2"
+  ],
+  "post_run_transport_decoder_fix": {
+    "file": "src/grocery_agent/codex_llm.py",
+    "before_sha256": "8a82c1ecaa679f53b8bd49c333cc77bd456f3088060fae9e790e76137e7c7a2d",
+    "after_sha256": "f955897c360f1e1ebb61cfa22935301bff7a9717dafb7055eec0cb534ca5e961",
+    "note": "Applied after all 240 scored trials completed. Equivalent successful-reconnection handling was applied in the archived retry runner during infrastructure replay; inference policy and benchmark unchanged.",
+    "tests": "224 tests passed"
+  },
+  "final_report_sha256": {
+    "scripts/summarize_model_comparison.py": "edee4fe6d9d89662028b1094734a2bd5b92a75a8895035b1c504fc0135878455",
+    "scripts/render_model_comparison.py": "b118ede7aa96ca5f78ca6213fa37b1898854c7f312c1d3f42dd15f4d2aa9071f",
+    "outputs/luna_comparison_20261203.json": "6a56ede599de5bd6729bb2321520b4347b26fd84c8d081d27f453c04ce0e5a30",
+    "outputs/luna_comparison_20261203.html": "273cf80f484bd8fb6004c1510b579e8a63e341e6491ed955f20f50bcc938e9dd"
+  },
+  "completion": {
+    "scored_trials": 240,
+    "unscored_infrastructure_failures": 0,
+    "all_attempts": 377,
+    "infrastructure_retries": 137,
+    "retry_policy": "first scored result; scored failures never retried"
+  }
+}

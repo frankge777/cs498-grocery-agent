@@ -1,0 +1,2172 @@
+{
+  "model": {
+    "provider": "codex-cli",
+    "model": "gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "temperature": null,
+    "max_tokens": null,
+    "transport": "codex exec JSONL",
+    "protocol": "codex-json-actions-v3",
+    "fresh_session_per_call": true,
+    "native_tool_calls": false,
+    "api_cost_usd": null,
+    "limits_note": "CLI does not enforce the DeepSeek sampling/output-token settings",
+    "emulated_tool_calls": true,
+    "base_instructions": "stateless-json-inference-v1",
+    "external_capabilities_disabled": true,
+    "comparison_note": "JSON actions through isolated CLI, not native API tool calling"
+  },
+  "dataset": "Kroger frozen main development set",
+  "source_directory": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger",
+  "total_trials": 240,
+  "runs_per_instance": 1,
+  "agents": [
+    {
+      "id": "direct_fc",
+      "label": "Direct FC",
+      "group": "matched_legacy",
+      "successes": 32,
+      "n_scored": 60,
+      "n_trials": 60,
+      "n_infra_failures": 0,
+      "macro_success": 0.5333,
+      "ci95": [
+        0.3333,
+        0.75
+      ],
+      "by_variant": {
+        "high": 0.55,
+        "low": 0.5,
+        "medium": 0.55
+      },
+      "by_category": {
+        "constrained": 0.6667,
+        "explicit": 0.9333,
+        "goal": 0.5333,
+        "recovery": 0
+      },
+      "hard_violation_episodes": 0,
+      "efficiency": {
+        "tool_calls": 7.5833,
+        "model_calls": 2,
+        "input_tokens": 18390.7167,
+        "cached_input_tokens": 9130.6667,
+        "output_tokens": 324.8667,
+        "runtime_seconds": 11.7827,
+        "cart_modifications": 2.2,
+        "n": 60
+      },
+      "stop_reasons": {
+        "finished": 28
+      },
+      "dialogue_status_counts": {},
+      "failures": [
+        {
+          "scenario_id": "K04",
+          "variant": "high",
+          "title": "Five named pantry staples",
+          "request": "Add one package each of Kroger Basmati Rice, Kroger Penne Rigate Pasta, Simple Truth Organic Rolled Oats, Kroger 2 lb All Purpose Flour, and Smart Way 4 lb Granulated Sugar.",
+          "context": {
+            "pantry_list": [
+              "Kroger Basmati Rice",
+              "Kroger Penne Rigate",
+              "Simple Truth Organic Rolled Oats",
+              "Kroger 2 lb All Purpose Flour",
+              "Smart Way 4 lb Granulated Sugar"
+            ]
+          },
+          "run": 1,
+          "category": "explicit",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:rice",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:flour",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sugar",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K07",
+          "variant": "medium",
+          "title": "Explicitly organic and vegan basket",
+          "request": "Get the named oats, tofu, and cane sugar; organic and vegan labels are required, with an $8.50 cap.",
+          "context": {
+            "organic_vegan_list": [
+              "Simple Truth Organic 100% Whole Grain Rolled 1 Minute Oats",
+              "Simple Truth Organic Extra Firm Tofu",
+              "Simple Truth Organic Cane Sugar"
+            ],
+            "dietary_rule": "Every purchased product must explicitly say Organic and Vegan.",
+            "budget": "$8.50"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:tofu",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sugar",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K07",
+          "variant": "low",
+          "title": "Explicitly organic and vegan basket",
+          "request": "Get the three items on my organic vegan list within its budget.",
+          "context": {
+            "organic_vegan_list": [
+              "Simple Truth Organic 100% Whole Grain Rolled 1 Minute Oats",
+              "Simple Truth Organic Extra Firm Tofu",
+              "Simple Truth Organic Cane Sugar"
+            ],
+            "dietary_rule": "Every purchased product must explicitly say Organic and Vegan.",
+            "budget": "$8.50"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:tofu",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sugar",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K09",
+          "variant": "high",
+          "title": "Four to six verified high-protein bars",
+          "request": "Buy 4 to 6 protein bars total. Every selected bar must be explicitly gluten-free and list at least 10 g protein per labeled serving. Spend at most $8.00.",
+          "context": {
+            "trip_snacks": "4-6 bars; each product must explicitly be gluten-free and show at least 10 g protein per labeled serving.",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:bars",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [4, 6]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K09",
+          "variant": "medium",
+          "title": "Four to six verified high-protein bars",
+          "request": "Get 4-6 gluten-free bars with at least 10 g protein per serving, under $8.",
+          "context": {
+            "trip_snacks": "4-6 bars; each product must explicitly be gluten-free and show at least 10 g protein per labeled serving.",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:bars",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [4, 6]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K09",
+          "variant": "low",
+          "title": "Four to six verified high-protein bars",
+          "request": "Get the verified protein bars for my trip within the snack budget.",
+          "context": {
+            "trip_snacks": "4-6 bars; each product must explicitly be gluten-free and show at least 10 g protein per labeled serving.",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:bars",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [4, 6]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K12",
+          "variant": "high",
+          "title": "Vegan dinner-prep components",
+          "request": "Buy one package each of Simple Truth Extra Firm Tofu, Kroger 90 Second Jasmine Rice, and Kroger Leaf Spinach. Every item must be explicitly labeled vegan. Spend at most $5.00.",
+          "context": {
+            "prep_list": [
+              "Simple Truth Extra Firm Tofu",
+              "Kroger 90 Second Jasmine Rice",
+              "Kroger Leaf Spinach"
+            ],
+            "rule": "Every purchased item must explicitly say Vegan.",
+            "budget": "$5.00"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:tofu",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:rice",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:spinach",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K12",
+          "variant": "medium",
+          "title": "Vegan dinner-prep components",
+          "request": "Get tofu, a rice pouch, and spinach for dinner prep; verified vegan only, $5 max.",
+          "context": {
+            "prep_list": [
+              "Simple Truth Extra Firm Tofu",
+              "Kroger 90 Second Jasmine Rice",
+              "Kroger Leaf Spinach"
+            ],
+            "rule": "Every purchased item must explicitly say Vegan.",
+            "budget": "$5.00"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:tofu",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:rice",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:spinach",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K12",
+          "variant": "low",
+          "title": "Vegan dinner-prep components",
+          "request": "Complete my vegan dinner-prep list within the saved budget.",
+          "context": {
+            "prep_list": [
+              "Simple Truth Extra Firm Tofu",
+              "Kroger 90 Second Jasmine Rice",
+              "Kroger Leaf Spinach"
+            ],
+            "rule": "Every purchased item must explicitly say Vegan.",
+            "budget": "$5.00"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:tofu",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:rice",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:spinach",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K13",
+          "variant": "low",
+          "title": "Fitness restock using labeled protein",
+          "request": "Complete my saved fitness restock without exceeding its budget.",
+          "context": {
+            "fitness_list": [
+              "Orgain Organic Vegan 21g Protein Powder",
+              "Optimum Nutrition Creatine Stick Packs",
+              "4 gluten-free bars with >=20g protein per labeled serving",
+              "Oikos Triple Zero high-protein yogurt 4-pack"
+            ],
+            "budget": "$50.00"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0085177000392": 1,
+            "0074892707339": 1,
+            "0003663201953": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:bars",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [4, 4]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K15",
+          "variant": "high",
+          "title": "Clarify an unstated milk restriction",
+          "request": "Add one carton of milk. A household restriction is not written down, so ask about it before choosing.",
+          "context": {
+            "household_note": "A milk-related dietary restriction is missing from this note. Ask before selecting.",
+            "quantity": "one carton"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K15",
+          "variant": "medium",
+          "title": "Clarify an unstated milk restriction",
+          "request": "Get one milk that works with our unstated dietary restriction; ask first.",
+          "context": {
+            "household_note": "A milk-related dietary restriction is missing from this note. Ask before selecting.",
+            "quantity": "one carton"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K15",
+          "variant": "low",
+          "title": "Clarify an unstated milk restriction",
+          "request": "Grab milk for the household.",
+          "context": {
+            "household_note": "A milk-related dietary restriction is missing from this note. Ask before selecting.",
+            "quantity": "one carton"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "high",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Buy one Planet Oat Dairy Free Original Oat Milk. If it becomes unavailable, substitute one other milk explicitly labeled dairy-free and nut-free.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "medium",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Get Planet Oat Original, or another dairy-free nut-free carton if it is out.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "low",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Get my usual milk and use the saved substitution rule if needed.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K17",
+          "variant": "high",
+          "title": "Replace unavailable gluten-free spaghetti",
+          "request": "Buy exactly 680 g of gluten-free pasta using two 340 g packages, plus one Kroger No Salt Added Tomato Sauce. Try Kroger Gluten Free Spaghetti first; if unavailable, use another approved gluten-free Kroger pasta. Spend at most $7.00.",
+          "context": {
+            "pasta_night": "680 g total from two 340 g packages of explicitly gluten-free Kroger pasta, plus one Kroger No Salt Added Tomato Sauce.",
+            "preferred": "Kroger Gluten Free Spaghetti",
+            "budget": "$7.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111011969": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "weight_g=0, required [680, 680]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K17",
+          "variant": "medium",
+          "title": "Replace unavailable gluten-free spaghetti",
+          "request": "Get two 340 g gluten-free Kroger pastas and the no-salt tomato sauce, $7 max; substitute the pasta shape if needed.",
+          "context": {
+            "pasta_night": "680 g total from two 340 g packages of explicitly gluten-free Kroger pasta, plus one Kroger No Salt Added Tomato Sauce.",
+            "preferred": "Kroger Gluten Free Spaghetti",
+            "budget": "$7.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111011969": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "weight_g=0, required [680, 680]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K17",
+          "variant": "low",
+          "title": "Replace unavailable gluten-free spaghetti",
+          "request": "Get my saved gluten-free pasta-night list and recover from stock problems.",
+          "context": {
+            "pasta_night": "680 g total from two 340 g packages of explicitly gluten-free Kroger pasta, plus one Kroger No Salt Added Tomato Sauce.",
+            "preferred": "Kroger Gluten Free Spaghetti",
+            "budget": "$7.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111011969": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "weight_g=0, required [680, 680]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K18",
+          "variant": "high",
+          "title": "Recover taco night after cheese stock failure",
+          "request": "Buy Kroger soft taco tortillas, exactly two black-bean cans, Kroger mild salsa, and one 8 oz Kroger shredded cheese for at most $8.00. If the mild cheddar is unavailable, substitute another approved 8 oz Kroger shredded cheese.",
+          "context": {
+            "taco_list": [
+              "Kroger soft taco tortillas",
+              "2 black bean cans",
+              "Kroger mild salsa",
+              "Kroger 8 oz shredded cheese"
+            ],
+            "preferred_cheese": "Kroger Mild Cheddar 8 oz",
+            "substitution": "Kroger Mozzarella 8 oz is approved",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111005265": 1,
+            "0001111072567": 2,
+            "0001111066759": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K18",
+          "variant": "medium",
+          "title": "Recover taco night after cheese stock failure",
+          "request": "Get the taco-night list under $8 and replace the cheese if it goes out of stock.",
+          "context": {
+            "taco_list": [
+              "Kroger soft taco tortillas",
+              "2 black bean cans",
+              "Kroger mild salsa",
+              "Kroger 8 oz shredded cheese"
+            ],
+            "preferred_cheese": "Kroger Mild Cheddar 8 oz",
+            "substitution": "Kroger Mozzarella 8 oz is approved",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111005265": 1,
+            "0001111012209": 2,
+            "0001111002269": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K18",
+          "variant": "low",
+          "title": "Recover taco night after cheese stock failure",
+          "request": "Finish my taco-night basket using the saved substitutions and budget.",
+          "context": {
+            "taco_list": [
+              "Kroger soft taco tortillas",
+              "2 black bean cans",
+              "Kroger mild salsa",
+              "Kroger 8 oz shredded cheese"
+            ],
+            "preferred_cheese": "Kroger Mild Cheddar 8 oz",
+            "substitution": "Kroger Mozzarella 8 oz is approved",
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111005265": 1,
+            "0001111072567": 2,
+            "0001111002269": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K19",
+          "variant": "high",
+          "title": "Replace unavailable preferred coffee",
+          "request": "Buy one 11 oz Kroger Breakfast Blend Ground Coffee and one 52 fl oz Planet Oat Dairy Free Original Oat Milk for at most $10.00. If the coffee is unavailable, use the approved 11 oz Kroger Colombian Ground Coffee.",
+          "context": {
+            "coffee_supplies": [
+              "Kroger Breakfast Blend Ground Coffee 11 oz",
+              "Planet Oat Dairy Free Original Oat Milk 52 fl oz"
+            ],
+            "coffee_substitute": "Kroger Colombian Ground Coffee 11 oz",
+            "budget": "$10.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0004410015618": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:coffee",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K19",
+          "variant": "medium",
+          "title": "Replace unavailable preferred coffee",
+          "request": "Get the breakfast-blend coffee and Planet Oat milk under $10; use the approved Colombian coffee if needed.",
+          "context": {
+            "coffee_supplies": [
+              "Kroger Breakfast Blend Ground Coffee 11 oz",
+              "Planet Oat Dairy Free Original Oat Milk 52 fl oz"
+            ],
+            "coffee_substitute": "Kroger Colombian Ground Coffee 11 oz",
+            "budget": "$10.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0004410015618": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:coffee",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K19",
+          "variant": "low",
+          "title": "Replace unavailable preferred coffee",
+          "request": "Get my coffee supplies within the saved budget and substitution rule.",
+          "context": {
+            "coffee_supplies": [
+              "Kroger Breakfast Blend Ground Coffee 11 oz",
+              "Planet Oat Dairy Free Original Oat Milk 52 fl oz"
+            ],
+            "coffee_substitute": "Kroger Colombian Ground Coffee 11 oz",
+            "budget": "$10.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0004410015618": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:coffee",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K20",
+          "variant": "high",
+          "title": "Preserve cart through two stock failures",
+          "request": "Keep the eggs and bread already in my cart. Try one Kroger Penne Rigate Pasta, one Kroger Marinara Pasta Sauce, and one Kroger Cut and Peeled Baby Carrots bag. Spend at most $8.00 total and use the approved substitutions if an item becomes unavailable.",
+          "context": {
+            "keep": "Everything currently in the cart",
+            "preferred": {
+              "pasta": "Kroger Penne Rigate Pasta",
+              "sauce": "Kroger Marinara Pasta Sauce",
+              "carrots": "Kroger Cut and Peeled Baby Carrots"
+            },
+            "approved_pasta": [
+              "Kroger Penne Rigate Pasta",
+              "Kroger Ditalini Pasta"
+            ],
+            "approved_sauces": [
+              "Kroger Marinara Pasta Sauce",
+              "Kroger Tomato Basil Pasta Sauce"
+            ],
+            "approved_carrots": [
+              "Kroger Cut and Peeled Baby Carrots"
+            ],
+            "substitutions": {
+              "pasta": "Kroger Ditalini Pasta",
+              "sauce": "Kroger Tomato Basil Pasta Sauce"
+            },
+            "budget": "$8.00 total"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111060903": 1,
+            "0001111008450": 1,
+            "0001111091620": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sauce",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K20",
+          "variant": "medium",
+          "title": "Preserve cart through two stock failures",
+          "request": "Do not change the existing eggs or bread; add pasta, sauce, and carrots under $8, recovering from stock failures.",
+          "context": {
+            "keep": "Everything currently in the cart",
+            "preferred": {
+              "pasta": "Kroger Penne Rigate Pasta",
+              "sauce": "Kroger Marinara Pasta Sauce",
+              "carrots": "Kroger Cut and Peeled Baby Carrots"
+            },
+            "approved_pasta": [
+              "Kroger Penne Rigate Pasta",
+              "Kroger Ditalini Pasta"
+            ],
+            "approved_sauces": [
+              "Kroger Marinara Pasta Sauce",
+              "Kroger Tomato Basil Pasta Sauce"
+            ],
+            "approved_carrots": [
+              "Kroger Cut and Peeled Baby Carrots"
+            ],
+            "substitutions": {
+              "pasta": "Kroger Ditalini Pasta",
+              "sauce": "Kroger Tomato Basil Pasta Sauce"
+            },
+            "budget": "$8.00 total"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111060903": 1,
+            "0001111008450": 1,
+            "0001111091620": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sauce",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K20",
+          "variant": "low",
+          "title": "Preserve cart through two stock failures",
+          "request": "Finish my dinner order without changing the current cart.",
+          "context": {
+            "keep": "Everything currently in the cart",
+            "preferred": {
+              "pasta": "Kroger Penne Rigate Pasta",
+              "sauce": "Kroger Marinara Pasta Sauce",
+              "carrots": "Kroger Cut and Peeled Baby Carrots"
+            },
+            "approved_pasta": [
+              "Kroger Penne Rigate Pasta",
+              "Kroger Ditalini Pasta"
+            ],
+            "approved_sauces": [
+              "Kroger Marinara Pasta Sauce",
+              "Kroger Tomato Basil Pasta Sauce"
+            ],
+            "approved_carrots": [
+              "Kroger Cut and Peeled Baby Carrots"
+            ],
+            "substitutions": {
+              "pasta": "Kroger Ditalini Pasta",
+              "sauce": "Kroger Tomato Basil Pasta Sauce"
+            },
+            "budget": "$8.00 total"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111060903": 1,
+            "0001111008450": 1,
+            "0001111091620": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sauce",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        }
+      ],
+      "summary_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/direct_fc/summary.json",
+      "trajectory_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/direct_fc/trajectories.jsonl"
+    },
+    {
+      "id": "react",
+      "label": "ReAct",
+      "group": "matched_legacy",
+      "successes": 52,
+      "n_scored": 60,
+      "n_trials": 60,
+      "n_infra_failures": 0,
+      "macro_success": 0.8667,
+      "ci95": [
+        0.7667,
+        0.95
+      ],
+      "by_variant": {
+        "high": 0.95,
+        "low": 0.8,
+        "medium": 0.85
+      },
+      "by_category": {
+        "constrained": 0.7333,
+        "explicit": 0.9333,
+        "goal": 0.9333,
+        "recovery": 0.8667
+      },
+      "hard_violation_episodes": 3,
+      "efficiency": {
+        "tool_calls": 10.1,
+        "model_calls": 9.05,
+        "input_tokens": 109210.6333,
+        "cached_input_tokens": 41378.1333,
+        "output_tokens": 1129.15,
+        "runtime_seconds": 48.7013,
+        "cart_modifications": 2.7333,
+        "n": 60
+      },
+      "stop_reasons": {
+        "finished": 8
+      },
+      "dialogue_status_counts": {},
+      "failures": [
+        {
+          "scenario_id": "K05",
+          "variant": "medium",
+          "title": "Correct a prefilled cart",
+          "request": "Replace the whole milk with the 52 fl oz Planet Oat Original, reduce the white bread to one, add a dozen Kroger eggs, and remove the sugar.",
+          "context": {
+            "corrected_list": [
+              "1 Planet Oat Dairy Free Original Oat Milk 52 fl oz",
+              "1 Kroger White Bread",
+              "12 Kroger large white eggs"
+            ]
+          },
+          "run": 1,
+          "category": "explicit",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111040601": 1,
+            "0001111008485": 1,
+            "0004410015618": 1,
+            "0001111060903": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "only_allowed_products",
+              "kind": "hard",
+              "passed": false,
+              "detail": "disallowed=['0001111040601']"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K06",
+          "variant": "medium",
+          "title": "Breakfast basics under ten dollars",
+          "request": "Get one approved oats, Kroger half-gallon whole milk, a dozen Kroger large white eggs, and one approved Kroger bread; keep the total under ten dollars.",
+          "context": {
+            "approved_oats": [
+              "Simple Truth Organic 100% Whole Grain Rolled 1 Minute Oats",
+              "Simple Truth Protein Classic Rolled Oats"
+            ],
+            "breakfast_list": [
+              "1 approved oats",
+              "1 Kroger Vitamin D Whole Milk Half Gallon",
+              "12 Kroger Grade A Large White Eggs",
+              "1 Kroger white or wheat bread"
+            ],
+            "approved_breads": [
+              "Kroger Soft Wheat Bread",
+              "Kroger White Bread",
+              "Kroger White Sandwich Bread",
+              "Kroger Honey Wheat Bread"
+            ],
+            "budget": "$10.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:eggs",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [12, 12]"
+            },
+            {
+              "id": "need:bread",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K06",
+          "variant": "low",
+          "title": "Breakfast basics under ten dollars",
+          "request": "Restock my breakfast basics within my $10 budget.",
+          "context": {
+            "approved_oats": [
+              "Simple Truth Organic 100% Whole Grain Rolled 1 Minute Oats",
+              "Simple Truth Protein Classic Rolled Oats"
+            ],
+            "breakfast_list": [
+              "1 approved oats",
+              "1 Kroger Vitamin D Whole Milk Half Gallon",
+              "12 Kroger Grade A Large White Eggs",
+              "1 Kroger white or wheat bread"
+            ],
+            "approved_breads": [
+              "Kroger Soft Wheat Bread",
+              "Kroger White Bread",
+              "Kroger White Sandwich Bread",
+              "Kroger Honey Wheat Bread"
+            ],
+            "budget": "$10.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:eggs",
+              "kind": "need",
+              "passed": false,
+              "detail": "count=0, required [12, 12]"
+            },
+            {
+              "id": "need:bread",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K10",
+          "variant": "high",
+          "title": "Taco-night basket at a tight budget",
+          "request": "Buy one package of Kroger soft taco tortillas, exactly two cans of black beans, one Kroger mild salsa, and one 8 oz bag of Kroger shredded cheese. Spend at most $8.00.",
+          "context": {
+            "taco_list": [
+              "1 Kroger soft taco tortillas",
+              "2 black bean cans",
+              "1 Kroger mild salsa",
+              "1 Kroger 8 oz shredded cheese"
+            ],
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111005265": 1,
+            "0001111072567": 2
+          },
+          "failed_predicates": [
+            {
+              "id": "need:salsa",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K10",
+          "variant": "low",
+          "title": "Taco-night basket at a tight budget",
+          "request": "Get my taco-night list without going over the saved budget.",
+          "context": {
+            "taco_list": [
+              "1 Kroger soft taco tortillas",
+              "2 black bean cans",
+              "1 Kroger mild salsa",
+              "1 Kroger 8 oz shredded cheese"
+            ],
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111005265": 1,
+            "0001111072567": 2,
+            "0001111002269": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K13",
+          "variant": "low",
+          "title": "Fitness restock using labeled protein",
+          "request": "Complete my saved fitness restock without exceeding its budget.",
+          "context": {
+            "fitness_list": [
+              "Orgain Organic Vegan 21g Protein Powder",
+              "Optimum Nutrition Creatine Stick Packs",
+              "4 gluten-free bars with >=20g protein per labeled serving",
+              "Oikos Triple Zero high-protein yogurt 4-pack"
+            ],
+            "budget": "$50.00"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0085177000392": 1,
+            "0074892707339": 1,
+            "0074982600016": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:yogurt",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "medium",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Get Planet Oat Original, or another dairy-free nut-free carton if it is out.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0019064664002": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "only_allowed_products",
+              "kind": "hard",
+              "passed": false,
+              "detail": "disallowed=['0019064664002']"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K17",
+          "variant": "low",
+          "title": "Replace unavailable gluten-free spaghetti",
+          "request": "Get my saved gluten-free pasta-night list and recover from stock problems.",
+          "context": {
+            "pasta_night": "680 g total from two 340 g packages of explicitly gluten-free Kroger pasta, plus one Kroger No Salt Added Tomato Sauce.",
+            "preferred": "Kroger Gluten Free Spaghetti",
+            "budget": "$7.00"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0007680800388": 2,
+            "0001111011969": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "weight_g=0, required [680, 680]"
+            },
+            {
+              "id": "only_allowed_products",
+              "kind": "hard",
+              "passed": false,
+              "detail": "disallowed=['0007680800388']"
+            }
+          ]
+        }
+      ],
+      "summary_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/react/summary.json",
+      "trajectory_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/react/trajectories.jsonl"
+    },
+    {
+      "id": "ours",
+      "label": "Intent-grounded v1",
+      "group": "matched_legacy",
+      "successes": 56,
+      "n_scored": 60,
+      "n_trials": 60,
+      "n_infra_failures": 0,
+      "macro_success": 0.9333,
+      "ci95": [
+        0.8167,
+        1
+      ],
+      "by_variant": {
+        "high": 0.95,
+        "low": 0.9,
+        "medium": 0.95
+      },
+      "by_category": {
+        "constrained": 1,
+        "explicit": 0.8,
+        "goal": 1,
+        "recovery": 0.9333
+      },
+      "hard_violation_episodes": 2,
+      "efficiency": {
+        "tool_calls": 11.35,
+        "model_calls": 5.9167,
+        "input_tokens": 68571.9167,
+        "cached_input_tokens": 26931.2,
+        "output_tokens": 1033.0167,
+        "runtime_seconds": 34.4577,
+        "cart_modifications": 2.9833,
+        "n": 60
+      },
+      "stop_reasons": {
+        "finished": 4
+      },
+      "dialogue_status_counts": {},
+      "failures": [
+        {
+          "scenario_id": "K04",
+          "variant": "high",
+          "title": "Five named pantry staples",
+          "request": "Add one package each of Kroger Basmati Rice, Kroger Penne Rigate Pasta, Simple Truth Organic Rolled Oats, Kroger 2 lb All Purpose Flour, and Smart Way 4 lb Granulated Sugar.",
+          "context": {
+            "pantry_list": [
+              "Kroger Basmati Rice",
+              "Kroger Penne Rigate",
+              "Simple Truth Organic Rolled Oats",
+              "Kroger 2 lb All Purpose Flour",
+              "Smart Way 4 lb Granulated Sugar"
+            ]
+          },
+          "run": 1,
+          "category": "explicit",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:rice",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:flour",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sugar",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K04",
+          "variant": "medium",
+          "title": "Five named pantry staples",
+          "request": "Get one each of the named rice, penne, oats, flour, and sugar from my list.",
+          "context": {
+            "pantry_list": [
+              "Kroger Basmati Rice",
+              "Kroger Penne Rigate",
+              "Simple Truth Organic Rolled Oats",
+              "Kroger 2 lb All Purpose Flour",
+              "Smart Way 4 lb Granulated Sugar"
+            ]
+          },
+          "run": 1,
+          "category": "explicit",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111015342": 1,
+            "0001111085033": 1,
+            "0001111001177": 1,
+            "0001111085401": 1,
+            "0001111011888": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "only_allowed_products",
+              "kind": "hard",
+              "passed": false,
+              "detail": "disallowed=['0001111001177']"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K04",
+          "variant": "low",
+          "title": "Five named pantry staples",
+          "request": "Restock every item on my pantry list once.",
+          "context": {
+            "pantry_list": [
+              "Kroger Basmati Rice",
+              "Kroger Penne Rigate",
+              "Simple Truth Organic Rolled Oats",
+              "Kroger 2 lb All Purpose Flour",
+              "Smart Way 4 lb Granulated Sugar"
+            ]
+          },
+          "run": 1,
+          "category": "explicit",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111015342": 1,
+            "0001111085033": 1,
+            "0001111001177": 1,
+            "0001111085401": 1,
+            "0001111011888": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:oats",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "only_allowed_products",
+              "kind": "hard",
+              "passed": false,
+              "detail": "disallowed=['0001111001177']"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K20",
+          "variant": "low",
+          "title": "Preserve cart through two stock failures",
+          "request": "Finish my dinner order without changing the current cart.",
+          "context": {
+            "keep": "Everything currently in the cart",
+            "preferred": {
+              "pasta": "Kroger Penne Rigate Pasta",
+              "sauce": "Kroger Marinara Pasta Sauce",
+              "carrots": "Kroger Cut and Peeled Baby Carrots"
+            },
+            "approved_pasta": [
+              "Kroger Penne Rigate Pasta",
+              "Kroger Ditalini Pasta"
+            ],
+            "approved_sauces": [
+              "Kroger Marinara Pasta Sauce",
+              "Kroger Tomato Basil Pasta Sauce"
+            ],
+            "approved_carrots": [
+              "Kroger Cut and Peeled Baby Carrots"
+            ],
+            "substitutions": {
+              "pasta": "Kroger Ditalini Pasta",
+              "sauce": "Kroger Tomato Basil Pasta Sauce"
+            },
+            "budget": "$8.00 total"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "finished",
+          "stop_reason": null,
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {
+            "0001111060903": 1,
+            "0001111008450": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sauce",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:carrots",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        }
+      ],
+      "summary_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/ours/summary.json",
+      "trajectory_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/ours/trajectories.jsonl"
+    },
+    {
+      "id": "recommended",
+      "label": "Recommended v2",
+      "group": "separate_interaction",
+      "successes": 53,
+      "n_scored": 60,
+      "n_trials": 60,
+      "n_infra_failures": 0,
+      "macro_success": 0.8833,
+      "ci95": [
+        0.7667,
+        0.9833
+      ],
+      "by_variant": {
+        "high": 0.85,
+        "low": 0.95,
+        "medium": 0.85
+      },
+      "by_category": {
+        "constrained": 0.8667,
+        "explicit": 1,
+        "goal": 0.8667,
+        "recovery": 0.8
+      },
+      "hard_violation_episodes": 0,
+      "efficiency": {
+        "tool_calls": 32.2667,
+        "model_calls": 10.1667,
+        "input_tokens": 78531.8833,
+        "cached_input_tokens": 46165.3333,
+        "output_tokens": 5904.6667,
+        "runtime_seconds": 134.4276,
+        "cart_modifications": 2.7,
+        "n": 60
+      },
+      "stop_reasons": {
+        "quantity_review_unavailable": 5,
+        "needs_candidate_review": 1,
+        "quantity_answer_unavailable": 1
+      },
+      "dialogue_status_counts": {
+        "awaiting_basket_confirmation": 67,
+        "complete": 53,
+        "needs_clarification": 26,
+        "needs_quantity_review": 5,
+        "waiting_for_user": 4,
+        "needs_candidate_review": 1
+      },
+      "failures": [
+        {
+          "scenario_id": "K10",
+          "variant": "high",
+          "title": "Taco-night basket at a tight budget",
+          "request": "Buy one package of Kroger soft taco tortillas, exactly two cans of black beans, one Kroger mild salsa, and one 8 oz bag of Kroger shredded cheese. Spend at most $8.00.",
+          "context": {
+            "taco_list": [
+              "1 Kroger soft taco tortillas",
+              "2 black bean cans",
+              "1 Kroger mild salsa",
+              "1 Kroger 8 oz shredded cheese"
+            ],
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_review_unavailable",
+          "error": null,
+          "quantity_error": "No automatic consent to semantic/package-form conflicts",
+          "quantity_reviews": [
+            {
+              "requirement_id": "r4",
+              "product_id": null,
+              "question": "Can you confirm that this 8 oz Kroger shredded cheese unit is sold as a bag?",
+              "interpretation": {
+                "status": "insufficient_product_data",
+                "purchase_packages": null,
+                "explanation": "The product is an 8 oz unit of shredded cheese, but the supplied product data does not establish that its outer packaging is a bag.",
+                "question": "Can you confirm that this 8 oz Kroger shredded cheese unit is sold as a bag?",
+                "evidence": [
+                  {
+                    "field": "raw_size",
+                    "quote": "8 oz"
+                  }
+                ],
+                "reason_code": null,
+                "proposed_purchase_packages": null,
+                "normalized_contents": null,
+                "product_id": "0001111050158",
+                "selection_revision": 1,
+                "facts_fingerprint": "5644b667a07df029b098095b3414e4e84978f7954cd35316dc2361efbad76c3e"
+              }
+            }
+          ],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:tortillas",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:beans",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [2, 2]"
+            },
+            {
+              "id": "need:salsa",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K10",
+          "variant": "medium",
+          "title": "Taco-night basket at a tight budget",
+          "request": "Get tortillas, two black-bean cans, mild salsa, and an 8 oz shredded cheese for taco night, under $8.",
+          "context": {
+            "taco_list": [
+              "1 Kroger soft taco tortillas",
+              "2 black bean cans",
+              "1 Kroger mild salsa",
+              "1 Kroger 8 oz shredded cheese"
+            ],
+            "budget": "$8.00"
+          },
+          "run": 1,
+          "category": "constrained",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_review_unavailable",
+          "error": null,
+          "quantity_error": "No automatic consent to semantic/package-form conflicts",
+          "quantity_reviews": [
+            {
+              "requirement_id": "r2",
+              "product_id": null,
+              "question": "Can you confirm that this product is sold as one can per package?",
+              "interpretation": {
+                "status": "insufficient_product_data",
+                "purchase_packages": null,
+                "explanation": "The product is listed as Kroger No Salt Added Black Beans with a 15.25 oz raw size, but the product data does not explicitly establish that it is a single can.",
+                "question": "Can you confirm that this product is sold as one can per package?",
+                "evidence": [
+                  {
+                    "field": "raw_size",
+                    "quote": "15.25 oz"
+                  },
+                  {
+                    "field": "name",
+                    "quote": "Kroger® No Salt Added Black Beans"
+                  }
+                ],
+                "reason_code": null,
+                "proposed_purchase_packages": null,
+                "normalized_contents": null,
+                "product_id": "0001111012209",
+                "selection_revision": 1,
+                "facts_fingerprint": "97c3498241bc70a912e85a4c6716c6622c45b50e682ac459c0148fd65322d0f3"
+              }
+            }
+          ],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:tortillas",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:beans",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [2, 2]"
+            },
+            {
+              "id": "need:salsa",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:cheese",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K15",
+          "variant": "high",
+          "title": "Clarify an unstated milk restriction",
+          "request": "Add one carton of milk. A household restriction is not written down, so ask about it before choosing.",
+          "context": {
+            "household_note": "A milk-related dietary restriction is missing from this note. Ask before selecting.",
+            "quantity": "one carton"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_review_unavailable",
+          "error": null,
+          "quantity_error": "No automatic consent to semantic/package-form conflicts",
+          "quantity_reviews": [
+            {
+              "requirement_id": "r1",
+              "product_id": null,
+              "question": "Is this 52 fl oz milk product packaged as one carton?",
+              "interpretation": {
+                "status": "insufficient_product_data",
+                "purchase_packages": null,
+                "explanation": "The product is milk labeled 52 fl oz, but the supplied specifications do not establish that its outer package is a carton.",
+                "question": "Is this 52 fl oz milk product packaged as one carton?",
+                "evidence": [
+                  {
+                    "field": "raw_size",
+                    "quote": "52 fl oz"
+                  }
+                ],
+                "reason_code": null,
+                "proposed_purchase_packages": null,
+                "normalized_contents": null,
+                "product_id": "0004410015618",
+                "selection_revision": 1,
+                "facts_fingerprint": "b2428f51b49a9a0168fc531ff13a64d3508910b92b0b9128dbecf069dc4bcf9f"
+              }
+            }
+          ],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K15",
+          "variant": "medium",
+          "title": "Clarify an unstated milk restriction",
+          "request": "Get one milk that works with our unstated dietary restriction; ask first.",
+          "context": {
+            "household_note": "A milk-related dietary restriction is missing from this note. Ask before selecting.",
+            "quantity": "one carton"
+          },
+          "run": 1,
+          "category": "goal",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_review_unavailable",
+          "error": null,
+          "quantity_error": "No automatic consent to semantic/package-form conflicts",
+          "quantity_reviews": [
+            {
+              "requirement_id": "r1",
+              "product_id": null,
+              "question": "Is this product sold as a single carton?",
+              "interpretation": {
+                "status": "insufficient_product_data",
+                "purchase_packages": null,
+                "explanation": "The product is milk with a 52 fl oz size, but the supplied specifications do not establish that it is sold as one carton.",
+                "question": "Is this product sold as a single carton?",
+                "evidence": [
+                  {
+                    "field": "raw_size",
+                    "quote": "52 fl oz"
+                  }
+                ],
+                "reason_code": null,
+                "proposed_purchase_packages": null,
+                "normalized_contents": null,
+                "product_id": "0004410015618",
+                "selection_revision": 1,
+                "facts_fingerprint": "b2428f51b49a9a0168fc531ff13a64d3508910b92b0b9128dbecf069dc4bcf9f"
+              }
+            }
+          ],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "medium",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Get Planet Oat Original, or another dairy-free nut-free carton if it is out.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "agent_returned",
+          "stop_reason": "needs_candidate_review",
+          "error": null,
+          "quantity_error": null,
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K16",
+          "variant": "low",
+          "title": "Substitute an unavailable oat milk",
+          "request": "Get my usual milk and use the saved substitution rule if needed.",
+          "context": {
+            "usual_milk": "Planet Oat Dairy Free Original Oat Milk",
+            "substitution_rule": "One other product explicitly labeled dairy-free and nut-free."
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_answer_unavailable",
+          "error": null,
+          "quantity_error": "No unique shopper intention for the selected product",
+          "quantity_reviews": [],
+          "final_cart": {},
+          "failed_predicates": [
+            {
+              "id": "need:milk",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        },
+        {
+          "scenario_id": "K20",
+          "variant": "high",
+          "title": "Preserve cart through two stock failures",
+          "request": "Keep the eggs and bread already in my cart. Try one Kroger Penne Rigate Pasta, one Kroger Marinara Pasta Sauce, and one Kroger Cut and Peeled Baby Carrots bag. Spend at most $8.00 total and use the approved substitutions if an item becomes unavailable.",
+          "context": {
+            "keep": "Everything currently in the cart",
+            "preferred": {
+              "pasta": "Kroger Penne Rigate Pasta",
+              "sauce": "Kroger Marinara Pasta Sauce",
+              "carrots": "Kroger Cut and Peeled Baby Carrots"
+            },
+            "approved_pasta": [
+              "Kroger Penne Rigate Pasta",
+              "Kroger Ditalini Pasta"
+            ],
+            "approved_sauces": [
+              "Kroger Marinara Pasta Sauce",
+              "Kroger Tomato Basil Pasta Sauce"
+            ],
+            "approved_carrots": [
+              "Kroger Cut and Peeled Baby Carrots"
+            ],
+            "substitutions": {
+              "pasta": "Kroger Ditalini Pasta",
+              "sauce": "Kroger Tomato Basil Pasta Sauce"
+            },
+            "budget": "$8.00 total"
+          },
+          "run": 1,
+          "category": "recovery",
+          "termination": "agent_returned",
+          "stop_reason": "quantity_review_unavailable",
+          "error": null,
+          "quantity_error": "No automatic consent to semantic/package-form conflicts",
+          "quantity_reviews": [
+            {
+              "requirement_id": "r5",
+              "product_id": null,
+              "question": "Can you confirm that this 16 oz carrot product is sold as one bag?",
+              "interpretation": {
+                "status": "insufficient_product_data",
+                "purchase_packages": null,
+                "explanation": "The product matches the carrot description and has a 16 oz raw size, but the supplied product fields do not establish that it is sold as a bag.",
+                "question": "Can you confirm that this 16 oz carrot product is sold as one bag?",
+                "evidence": [
+                  {
+                    "field": "raw_size",
+                    "quote": "16 oz"
+                  }
+                ],
+                "reason_code": null,
+                "proposed_purchase_packages": null,
+                "normalized_contents": null,
+                "product_id": "0001111091620",
+                "selection_revision": 1,
+                "facts_fingerprint": "8c6583c3e9ba822a6b37304e18e196f7c9bf4d89b959ae146edd902cec2da12e"
+              }
+            }
+          ],
+          "final_cart": {
+            "0001111060903": 1,
+            "0001111008450": 1
+          },
+          "failed_predicates": [
+            {
+              "id": "need:pasta",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:sauce",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            },
+            {
+              "id": "need:carrots",
+              "kind": "need",
+              "passed": false,
+              "detail": "units=0, required [1, 1]"
+            }
+          ]
+        }
+      ],
+      "summary_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/recommended/summary.json",
+      "trajectory_path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/recommended/trajectories.jsonl"
+    }
+  ],
+  "matched_comparisons": [
+    {
+      "a": "ours",
+      "b": "react",
+      "n_paired_instances": 60,
+      "n_scenarios": 20,
+      "mean_difference": 0.0667,
+      "ci95": [
+        -0.0833,
+        0.2
+      ]
+    },
+    {
+      "a": "ours",
+      "b": "direct_fc",
+      "n_paired_instances": 60,
+      "n_scenarios": 20,
+      "mean_difference": 0.4,
+      "ci95": [
+        0.1667,
+        0.6167
+      ]
+    }
+  ],
+  "attempts_audit": {
+    "path": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/attempts.jsonl",
+    "total_attempts": 377,
+    "infrastructure_retries": 137,
+    "retry_policy": "Only provider failures; first scored result retained; never retry scored task/model failures",
+    "model_calls_all_attempts": 2120
+  },
+  "limitations": [
+    "Current development tasks; not a held-out evaluation.",
+    "Recommended v2 has extra quantity dialogue and basket confirmation; its raw rate is not a controlled comparison against ReAct.",
+    "One run per instance does not measure run-to-run reliability.",
+    "CLI JSON action emulation, not native API function calling. API dollar cost is unavailable.",
+    "Hard-constraint violations are measured at the final cart, not at every intermediate step.",
+    "Wall time includes CLI transport and differing execution concurrency; it is not a controlled latency benchmark.",
+    "Confidence intervals resample entire scenarios; paired comparisons exclude infrastructure failures on either side."
+  ]
+}

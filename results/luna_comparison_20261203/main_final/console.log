@@ -1,0 +1,104 @@
+Running direct_fc on 20 scenarios x 3 variants x 1 runs
+  [direct_fc] 20/60 episodes (35s)
+  [direct_fc] 40/60 episodes (65s)
+  [direct_fc] 60/60 episodes (104s)
+{
+ "agent": "direct_fc",
+ "out": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/direct_fc",
+ "macro_success": 0.5926,
+ "ci95": [
+  0.3889,
+  0.8148
+ ],
+ "by_variant": {
+  "high": 0.6111,
+  "low": 0.5625,
+  "medium": 0.6111
+ },
+ "infra_failures": 8,
+ "terminations": {
+  "finished": 52,
+  "infrastructure_error": 8
+ },
+ "est_cost_usd_peak": null,
+ "minutes": 1.7
+}
+INFRA ERROR K14 low grocery_agent.llm.LLMProviderError: Codex reported an error; result rejected
+Running react on 20 scenarios x 3 variants x 1 runs
+  [react] 20/60 episodes (87s)
+  [react] 40/60 episodes (145s)
+  [react] 60/60 episodes (208s)
+{
+ "agent": "react",
+ "out": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/react",
+ "macro_success": 0.8333,
+ "ci95": [
+  0.6667,
+  1
+ ],
+ "by_variant": {
+  "high": 1,
+  "low": 0.8,
+  "medium": 0.8333
+ },
+ "infra_failures": 46,
+ "terminations": {
+  "finished": 14,
+  "infrastructure_error": 46
+ },
+ "est_cost_usd_peak": null,
+ "minutes": 3.5
+}
+INFRA ERROR K02 high grocery_agent.llm.LLMProviderError: Codex reported an error; result rejected
+Running ours on 20 scenarios x 3 variants x 1 runs
+  [ours] 20/60 episodes (73s)
+  [ours] 40/60 episodes (141s)
+  [ours] 60/60 episodes (235s)
+{
+ "agent": "ours",
+ "out": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/ours",
+ "macro_success": 0.8889,
+ "ci95": [
+  0.7222,
+  1
+ ],
+ "by_variant": {
+  "high": 0.8889,
+  "low": 0.7778,
+  "medium": 1
+ },
+ "infra_failures": 38,
+ "terminations": {
+  "finished": 22,
+  "infrastructure_error": 38
+ },
+ "est_cost_usd_peak": null,
+ "minutes": 3.9
+}
+INFRA ERROR K01 high grocery_agent.llm.LLMProviderError: Codex reported an error; result rejected
+Running recommended on 20 scenarios x 3 variants x 1 runs
+  [recommended] 20/60 episodes (288s)
+  [recommended] 40/60 episodes (457s)
+  [recommended] 60/60 episodes (835s)
+{
+ "agent": "recommended",
+ "out": "results/luna_comparison_20261203/main_final/codex-json-gpt-5.6-luna/kroger/recommended",
+ "macro_success": 1,
+ "ci95": [
+  1,
+  1
+ ],
+ "by_variant": {
+  "high": 1,
+  "low": 1,
+  "medium": 1
+ },
+ "infra_failures": 45,
+ "terminations": {
+  "finished": 15,
+  "infrastructure_error": 45
+ },
+ "est_cost_usd_peak": null,
+ "minutes": 13.9
+}
+INFRA ERROR K04 medium grocery_agent.llm.LLMProviderError: Codex reported an error; result rejected

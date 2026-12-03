@@ -92,14 +92,15 @@ class ScriptedQuantityUser:
     def answer(self, scenario_id, question, env):
         if question.get("kind") != "quantity" or "product_id" not in question:
             raise QuantityAnswerUnavailable("Not a package quantity question")
-        words = _words(question.get("product_name", ""))
-        matches = [item for item in self.profiles.get(scenario_id, [])
-                   if set().union(*(_words(word) for word in item["words"])).issubset(words)
-                   and not any(_words(word).issubset(words) for word in item.get("exclude_words", []))]
+        matches = self.match_profiles(scenario_id, question)
         targets = {(item["measure"], item["min"], item["max"]) for item in matches}
         if len(targets) != 1:
             raise QuantityAnswerUnavailable("No unique shopper intention for the selected product")
-        measure, minimum, maximum = targets.pop()
+        return self.answer_target(scenario_id, question, env, targets.pop())
+
+    def answer_target(self, scenario_id, question, env, target):
+        """Arithmetic for an already resolved private shopper need."""
+        measure, minimum, maximum = target
         if measure == "units":
             amount = 1
         else:
@@ -118,6 +119,18 @@ class ScriptedQuantityUser:
                  "shopper_target": {"measure": measure, "min": minimum, "max": maximum},
                  "question": question, "answer": answer}
         return answer, audit
+
+    def match_profiles(self, scenario_id, question):
+        # A product can change without changing the shopper's need. Prefer the
+        # public need text supplied by the session; never look up evaluator IDs.
+        def match(text):
+            words = _words(text)
+            return [item for item in self.profiles.get(scenario_id, [])
+                   if (set().union(*(_words(word) for word in item["words"])).issubset(words)
+                       or any(_words(alias).issubset(words) for alias in item.get("aliases", [])))
+                   and not any(_words(word).issubset(words) for word in item.get("exclude_words", []))]
+        matches = match(question.get("requirement_text", "")) if question.get("requirement_text") else []
+        return matches or match(question.get("product_name", ""))
 
     def answer_review(self, scenario_id, question, env):
         """Confirm only an independent, same-dimension total, not a form change.

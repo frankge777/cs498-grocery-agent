@@ -47,6 +47,51 @@ class InteractiveBenchmarkAgent:
                 "recommendation": result.get("recommendation"),
                 "error": result.get("error"),
             })
+            if getattr(env, "shopper_protocol", None) is not None and result["status"] in {
+                    "waiting_for_user", "needs_candidate_review", "needs_quantity_review",
+                    "awaiting_basket_confirmation", "needs_substitution_permission", "needs_clarification"}:
+                status = result["status"]
+                kinds = {"waiting_for_user": "product_choice", "needs_candidate_review": "candidate_review",
+                         "needs_quantity_review": "quantity_review", "awaiting_basket_confirmation": "basket_confirmation",
+                         "needs_substitution_permission": "substitution_permission"}
+                questions = ([result["recommendation"]] if status == "awaiting_basket_confirmation"
+                             else result.get("questions", []))
+                answers = []
+                unavailable = None
+                for question in questions:
+                    if status == "needs_clarification" and question["kind"] == "free_text":
+                        answers.append({"question_id": question["question_id"],
+                                        "text": env.ask_user(question["question"]).message})
+                        continue
+                    kind = kinds.get(status, "quantity")
+                    response = env.ask_user(question.get("question", "Accept this displayed basket?"),
+                                             interaction={**question, "kind": kind})
+                    if not response.data or not response.data.get("answered"):
+                        unavailable = response.message
+                        break
+                    answers.append(response.data["answer"])
+                if unavailable:
+                    self.notes.update(stop_reason="shopper_policy_unavailable", shopper_error=unavailable)
+                    break
+                if status == "awaiting_basket_confirmation":
+                    draft = result["recommendation"]
+                    self.notes.setdefault("first_recommendation", {"cart": {p["product_id"]: p["quantity"] for p in draft["items"]},
+                        "trajectory": list(env.trajectory), "model_calls": env.model_calls,
+                        "unavailable": sorted(env.unavailable_products())})
+                    session.answer_recommendation(answers[0])
+                elif status == "needs_clarification":
+                    session.answer_clarifications({"answers": answers}, self.llm)
+                elif status == "needs_candidate_review":
+                    session.answer_candidate_reviews({"answers": answers})
+                elif status == "needs_quantity_review":
+                    session.answer_quantity_reviews({"answers": answers})
+                elif status == "needs_substitution_permission":
+                    session.answer_substitutions({"answers": answers})
+                else:
+                    result = session.advance({"answers": answers})
+                    continue
+                result = session.advance()
+                continue
             if result["status"] == "waiting_for_user":
                 answers = []
                 for question in result["questions"]:
@@ -135,6 +180,8 @@ class InteractiveBenchmarkAgent:
             "replacement_requests": sum(d["answer"]["action"] == "replace" for d in self.notes.get("basket_dialogue", [])),
         }
         self.notes["session"] = session.checkpoint()
+        self.notes["cancelled_requirements"] = list(session.cancelled_requirements)
+        self.notes["revised_target_verified"] = result["status"] == "complete" and bool(result.get("verification", {}).get("ok"))
 
 
 class RecommendedBenchmarkAgent(InteractiveBenchmarkAgent):

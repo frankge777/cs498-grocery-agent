@@ -1,0 +1,89 @@
+{
+  "agent": "ours",
+  "n_trials": 60,
+  "n_scored": 60,
+  "n_infra_failures": 0,
+  "macro_success": 0.9333,
+  "macro_success_ci95": [
+    0.8167,
+    1
+  ],
+  "success_by_variant": {
+    "high": 0.95,
+    "low": 0.9,
+    "medium": 0.95
+  },
+  "success_by_category": {
+    "constrained": 1,
+    "explicit": 0.8,
+    "goal": 1,
+    "recovery": 0.9333
+  },
+  "success_by_difficulty": {
+    "E": 0.75,
+    "H": 0.9583,
+    "M": 1
+  },
+  "success_by_scenario": {
+    "K01": 1,
+    "K02": 1,
+    "K03": 1,
+    "K04": 0,
+    "K05": 1,
+    "K06": 1,
+    "K07": 1,
+    "K08": 1,
+    "K09": 1,
+    "K10": 1,
+    "K11": 1,
+    "K12": 1,
+    "K13": 1,
+    "K14": 1,
+    "K15": 1,
+    "K16": 1,
+    "K17": 1,
+    "K18": 1,
+    "K19": 1,
+    "K20": 0.6667
+  },
+  "secondary": {
+    "coverage": 0.9667,
+    "hard_violation_rate": 0.0333,
+    "budget_compliance": {
+      "rate": 1.0,
+      "n": 39
+    },
+    "preference_score": {
+      "mean": 1.0,
+      "n": 3
+    },
+    "missed_required_clarification": {
+      "rate": 0.0,
+      "n": 3
+    },
+    "unnecessary_clarification_rate": 0.0167
+  },
+  "efficiency_all": {
+    "tool_calls": 11.35,
+    "model_calls": 5.9167,
+    "input_tokens": 68571.9167,
+    "cached_input_tokens": 26931.2,
+    "output_tokens": 1033.0167,
+    "runtime_seconds": 34.4577,
+    "cart_modifications": 2.9833,
+    "n": 60
+  },
+  "efficiency_successful": {
+    "tool_calls": 11.0357,
+    "model_calls": 6.0179,
+    "input_tokens": 69669.25,
+    "cached_input_tokens": 27456,
+    "output_tokens": 1029.3036,
+    "runtime_seconds": 34.74,
+    "cart_modifications": 2.8393,
+    "n": 56
+  },
+  "termination_reasons": {
+    "finished": 60
+  }
+}

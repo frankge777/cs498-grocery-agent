@@ -90,3 +90,61 @@ TOOL_SPECS = [
 ]
 
 __all__ = ["TOOL_SPECS", "TOOL_SCHEMA_VERSION"]
+
+# Opt-in protocol; original schemas above remain reproducible.
+SHARED_ASK_USER_SPEC = {'name': 'ask_user',
+ 'description': 'Ask the shopper a clarifying question. Only ask when a '
+                'required choice cannot be determined from the request and '
+                'household context.',
+ 'parameters': {'type': 'object',
+                'properties': {'question': {'type': 'string'},
+                               'interaction': {'type': 'object',
+                                               'description': 'Optional shared '
+                                                              'structured '
+                                                              'shopper '
+                                                              'protocol. For '
+                                                              'quantity supply '
+                                                              'kind=quantity, '
+                                                              'product_id and '
+                                                              'requirement_text '
+                                                              '(the public '
+                                                              'need being '
+                                                              'discussed). For '
+                                                              'packaging '
+                                                              'uncertainty use '
+                                                              'kind=quantity_review, '
+                                                              'product_id, '
+                                                              'interpretation '
+                                                              'with '
+                                                              'status/missing_fields/conflict_types. '
+                                                              'For '
+                                                              'candidate_review '
+                                                              'provide options '
+                                                              'with observed '
+                                                              'product IDs and '
+                                                              'review '
+                                                              'metadata. Other '
+                                                              'kinds: '
+                                                              'basket_confirmation, '
+                                                              'substitution_permission. '
+                                                              'This asks for '
+                                                              'shopper '
+                                                              'decisions, '
+                                                              'never certifies '
+                                                              'merchant facts.',
+                                               'properties': {'kind': {'type': 'string',
+                                                                       'enum': ['quantity',
+                                                              'product_choice',
+                                                                                'quantity_review',
+                                                                                'candidate_review',
+                                                                                'basket_confirmation',
+                                                                                'substitution_permission']},
+                                                              'requirement_text': {'type': 'string'},
+                                                              'product_id': {'type': 'string'},
+                                                              'question_id': {'type': 'string'},
+                                                              'requirement_id': {'type': 'string'},
+                                                              'interpretation': {'type': 'object'},
+                                                              'options': {'type': 'array',
+                                                                          'items': {'type': 'object'}}},
+                                               'required': ['kind']}},
+                'required': ['question']}}

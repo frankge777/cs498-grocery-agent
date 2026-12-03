@@ -303,6 +303,45 @@ class ShoppingV2Tests(unittest.TestCase):
         self.assertEqual(accept(s, s.advance())["cart"], {P1: 2})
         self.assertEqual(s.intent_revisions[-1]["kind"], "quantity_interpretation")
 
+    def test_missing_packaging_asks_for_acceptance_not_merchant_fact_confirmation(self):
+        merchant_question = "Can you confirm that this product is sold as a carton?"
+        def uncertain(body):
+            return {"status": "insufficient_product_data", "purchase_packages": None,
+                    "explanation": "The supplied size does not establish the outer package form.",
+                    "question": merchant_question,
+                    "evidence": [{"field": "raw_size", "quote": body["product"]["raw_size"]}]}
+        s = session(env=environment(event=False), quantity=uncertain)
+        result = s.advance()
+        self.assertEqual(result["status"], "needs_quantity_review")
+        q = result["questions"][0]
+        self.assertIn("Original Beverage (1 L)", q["question"])
+        self.assertIn("Would you accept this product", q["question"])
+        self.assertIn("find another product", q["question"])
+        self.assertNotIn("Can you confirm", q["question"])
+        self.assertEqual(q["interpretation"]["model_question"], merchant_question)
+        self.assertIsNone(q["interpretation"]["purchase_packages"])
+        self.assertEqual(q["actions"], ["replace", "confirm_selected_package_count", "cancel_requirement"])
+        self.assertEqual(s.env.cart, {})
+        original_product = copy.deepcopy(s.env.catalog[P1])
+        s.answer_quantity_reviews({"answers": [{"question_id": q["question_id"],
+            "action": "confirm_selected_package_count", "amount": 1, "acknowledge_product_change": True}]})
+        self.assertEqual(s.env.catalog[P1], original_product)
+        self.assertEqual(s.advance()["status"], "awaiting_basket_confirmation")
+
+    def test_packaging_acceptance_can_be_declined_by_requesting_another_product(self):
+        def uncertain(body):
+            return {"status": "insufficient_product_data", "explanation": "Unknown package form",
+                    "question": "Is it a carton?", "evidence": []}
+        s = session(env=environment(event=False), quantity=uncertain)
+        result = s.advance()
+        q = result["questions"][0]
+        s.answer_quantity_reviews({"answers": [{"question_id": q["question_id"], "action": "replace"}]})
+        r = s.choices.requirements["r1"]
+        self.assertEqual(r.status, "unresolved")
+        self.assertIsNone(r.selected_product_id)
+        self.assertIn("r1", s.choices.requirements)
+        self.assertEqual(s.env.cart, {})
+
     def test_filter_empty_result_requeries_within_bounds(self):
         raw = raw_intent()
         raw["requirements"][0]["primary"]["description"] = "Extra Creamy Beverage"

@@ -59,6 +59,7 @@ class InteractiveShoppingSession:
         self.intent_revisions = []
         self.pending_substitution_questions = []
         self.pending_quantity_reviews = []
+        self.cancelled_requirements = []
         self.pending_issue = None
         self.quantity_interpreter = (ModelQuantityInterpreter(recommender.llm)
             if intent.get("schema_version") == 2 and recommender is not None else None)
@@ -67,7 +68,52 @@ class InteractiveShoppingSession:
         if not self.choices or self.intent.get("schema_version") != 2:
             return self.intent
         return {**self.intent, "intent_revisions": self.intent_revisions,
-                "requirements": [r.active_requirement() for r in self.choices.requirements.values()]}
+                "requirements": [r.active_requirement() for r in self.choices.requirements.values()
+                                 if r.status != "cancelled"]}
+
+    def cancel_requirements(self, response):
+        """Explicit user revision; retain original goals and never mark them fulfilled.
+
+        Cancellation changes only the planned target. Cart writes still require
+        the revised basket approval. Initial cart lines are preserved by the
+        existing keep/remove policy; cancellation alone is not deletion consent.
+        """
+        if self.intent.get("schema_version") != 2 or self.choices is None:
+            raise ValueError("Cancellation requires a v2 session with identified needs")
+        if self.env.done:
+            raise ValueError("Start a new revision after session completion")
+        ids = response.get("requirement_ids")
+        versions = response.get("selection_revisions")
+        if (not isinstance(ids, list) or not ids or any(not isinstance(i, str) for i in ids)
+                or len(set(ids)) != len(ids) or not isinstance(versions, dict)):
+            raise ValueError("Provide unique needs and their current selection_revisions")
+        for rid in ids:
+            r = self.choices.requirements.get(rid)
+            if (r is None or r.status == "cancelled" or isinstance(versions.get(rid), bool)
+                    or not isinstance(versions.get(rid), int)
+                    or versions.get(rid) != r.selection_revision):
+                raise ValueError("Unknown, cancelled or stale cancellation requirement")
+        for rid in ids:
+            r = self.choices.requirements[rid]
+            revision = {"kind": "cancel_requirement", "requirement_id": rid,
+                        "previous_product_id": r.selected_product_id,
+                        "previous_quantity": r.quantity, "created_at": time.time()}
+            self.intent_revisions.append(copy.deepcopy(revision))
+            self.cancelled_requirements.append(revision)
+            r.status = "cancelled"
+            r.selected_product_id = None
+            r.quantity = None
+            r.quantity_product_id = None
+            r.quantity_interpretation = None
+            r.selection_revision += 1
+        for name in ("pending_clarifications", "pending_candidate_reviews", "pending_quantity_reviews",
+                     "pending_substitution_questions"):
+            setattr(self, name, [q for q in getattr(self, name) if q.get("requirement_id") not in ids])
+        self.choices._pending = {k: q for k, q in self.choices._pending.items()
+                                 if q.get("requirement_id") not in ids}
+        if all(r.status == "cancelled" for r in self.choices.requirements.values()):
+            self.pending_clarifications = []
+        self._invalidate_approval()
 
     def _invalidate_approval(self):
         self.approved_fingerprint = None
@@ -150,6 +196,8 @@ class InteractiveShoppingSession:
         """Requirements describe FINAL quantities, not quantities to add again."""
         target = {}
         for requirement in self.choices.requirements.values():
+            if requirement.status == "cancelled":
+                continue
             if requirement.selected_product_id is None or requirement.quantity is None:
                 raise ValueError("Target cart requires resolved products and quantities")
             pid = requirement.selected_product_id
@@ -181,7 +229,8 @@ class InteractiveShoppingSession:
                                      "product_id": r.selected_product_id, "quantity": r.quantity,
                                      **({"phase": r.phase, "quantity_interpretation": r.quantity_interpretation}
                                         if r.rules else {})}
-                                    for r in self.choices.requirements.values()]}
+                                    for r in self.choices.requirements.values() if r.status != "cancelled"],
+                    "cancelled_requirements": copy.deepcopy(self.cancelled_requirements)}
         # Current cart can change after partial execution; approval describes
         # the target products/quantities/prices, not the remaining operations.
         fingerprint = hashlib.sha256(json.dumps({k: v for k, v in proposal.items() if k != "operations"},
@@ -225,6 +274,7 @@ class InteractiveShoppingSession:
                     raise ValueError("Invalid quantity update")
                 rid, amount = row.get("requirement_id"), row.get("amount")
                 if (not isinstance(rid, str) or rid not in self.choices.requirements or rid in seen
+                        or self.choices.requirements[rid].status == "cancelled"
                         or isinstance(amount, bool) or not isinstance(amount, int) or amount < 1):
                     raise ValueError("Each update requires a unique need and positive package count")
                 seen.add(rid)
@@ -254,6 +304,8 @@ class InteractiveShoppingSession:
             if (not isinstance(ids, list) or not ids or any(not isinstance(rid, str) for rid in ids)
                     or len(set(ids)) != len(ids) or any(rid not in self.choices.requirements for rid in ids)):
                 raise ValueError("Provide unique known requirement_ids to replace")
+            if any(self.choices.requirements[rid].status == "cancelled" for rid in ids):
+                raise ValueError("Cancelled needs require a new explicit shopping request")
             self.pending_recommendation = None
             self.approved_fingerprint = None
             for rid in ids:
@@ -278,6 +330,8 @@ class InteractiveShoppingSession:
         if not isinstance(rid, str) or rid not in self.choices.requirements or not isinstance(pid, str):
             raise ValueError("A known requirement and historical product ID are required")
         r = self.choices.requirements[rid]
+        if r.status == "cancelled":
+            raise ValueError("Cancelled needs require a new explicit shopping request")
         if not r.rules or self.discovery is None or not any(pid in h.get("offered_product_ids", []) for h in r.candidate_history):
             raise ValueError("Product was not an eligible historical candidate")
         detail = self.env.get_product(pid)
@@ -438,7 +492,9 @@ class InteractiveShoppingSession:
                     "question_id": f"interpret_{r.requirement_id}_{r.selection_revision}",
                     "requirement_id": r.requirement_id, "product": detail, "interpretation": result,
                     "reason_code": result.get("reason_code"),
-                    "question": result["question"], "actions": ["replace", "confirm_selected_package_count"]})
+                    "selection_revision": r.selection_revision,
+                    "requirement_text": r.rules["primary"]["description"],
+                    "question": result["question"], "actions": ["replace", "confirm_selected_package_count", "cancel_requirement"]})
         return False
 
     def answer_quantity_reviews(self, response):
@@ -460,11 +516,15 @@ class InteractiveShoppingSession:
                 if (answer.get("acknowledge_product_change") is not True or isinstance(amount, bool)
                         or not isinstance(amount, int) or amount < 1):
                     raise ValueError("Confirm the displayed product change and a positive package count explicitly")
-            elif action != "replace":
-                raise ValueError("Use replace or confirm_selected_package_count")
+            elif action not in {"replace", "cancel_requirement"}:
+                raise ValueError("Use replace, cancel_requirement or confirm_selected_package_count")
             validated.append((q, answer))
         for q, answer in validated:
             r = self.choices.requirements[q["requirement_id"]]
+            if answer["action"] == "cancel_requirement":
+                self.cancel_requirements({"requirement_ids": [r.requirement_id],
+                                          "selection_revisions": {r.requirement_id: r.selection_revision}})
+                continue
             self.intent_revisions.append({"kind": "quantity_interpretation", "question": q,
                                           "answer": copy.deepcopy(answer), "created_at": time.time()})
             if answer["action"] == "replace":
@@ -564,6 +624,9 @@ class InteractiveShoppingSession:
             reviews = {r["product_id"]: r for r in requirement.semantic_reviews}
             questions.append({"review_id": f"review_{requirement.requirement_id}_{self.rounds}",
                 "requirement_id": requirement.requirement_id,
+                "requirement_text": requirement.rules.get("primary", {}).get("description", requirement.question),
+                "selection_revision": requirement.selection_revision,
+                "actions": ["accept_displayed", "continue_search", "cancel_requirement"],
                 "question": "Product information is inconclusive. Is one of these the item you mean?",
                 "options": [{**p, "review": reviews[p["id"]]}
                             for p in requirement.uncertain_candidates]})
@@ -582,12 +645,19 @@ class InteractiveShoppingSession:
                 raise ValueError("Unknown or duplicate candidate review")
             question = pending.pop(answer["review_id"])
             product_id = answer.get("selected_product_id")
+            if answer.get("action") == "cancel_requirement":
+                validated.append((question, "cancel"))
+                continue
             product = next((p for p in question["options"] if p["id"] == product_id), None)
             if product_id is not None and product is None:
                 raise ValueError("Product was not offered for review")
             validated.append((question, product))
         for question, product in validated:
             requirement = self.choices.requirements[question["requirement_id"]]
+            if product == "cancel":
+                self.cancel_requirements({"requirement_ids": [requirement.requirement_id],
+                    "selection_revisions": {requirement.requirement_id: requirement.selection_revision}})
+                continue
             if product is None:
                 if requirement.rules:
                     requirement.status = "needs_search_revision"
@@ -609,6 +679,12 @@ class InteractiveShoppingSession:
                     requirement.selected_product_id = product["id"]
                     requirement.quantity = matched[0]["quantity"]
                     requirement.status = "needs_quantity" if requirement.quantity is None else "selected"
+                    if any(a.get("review_id") == question["review_id"] and a.get("accept_unknown_packaging") is True
+                           for a in answers):
+                        requirement.rules["accepted_unknown_packaging"] = {"product_id": product["id"],
+                            "selection_revision": requirement.selection_revision}
+                        self.intent_revisions.append({"kind": "accept_unknown_packaging", "question": question,
+                            "product_id": product["id"], "created_at": time.time()})
                     requirement.semantic_reviews.append({"product_id": product["id"],
                         "verdict": "user_confirmed", "reason": "Shopper confirmed product meaning", "evidence": []})
             requirement.uncertain_candidates = []
@@ -688,6 +764,7 @@ class InteractiveShoppingSession:
                 "question_id": (f"q_{requirement.requirement_id}_quantity" if self.selection_mode == "user_choice"
                                 else f"q_{requirement.requirement_id}_quantity_{product['id']}_{requirement.selection_revision}_{self.recommendation_revision}"),
                 "kind": "quantity", "requirement_id": requirement.requirement_id,
+                "requirement_text": requirement.rules.get("primary", {}).get("description", requirement.question),
                 "product_id": product["id"], "product_name": product["name"],
                 "package_size": product.get("raw_size") or f"{product.get('size', '')} {product.get('unit', '')}".strip(),
                 "price_cents": product["price_cents"],
@@ -807,6 +884,8 @@ class InteractiveShoppingSession:
         violations = []
         expected = self._target_cart()
         for requirement in self.choices.requirements.values():
+            if requirement.status == "cancelled":
+                continue
             if requirement.status != "added":
                 violations.append(f"{requirement.requirement_id} is not in the cart")
                 continue
@@ -857,7 +936,9 @@ class InteractiveShoppingSession:
             return {"status": "needs_quantity_review", "questions": self.pending_quantity_reviews}
         if self.pending_clarifications:
             return {"status": "needs_clarification", "questions": self.pending_clarifications}
-        needed = clarification_questions(self.intent)
+        all_cancelled = self.cancelled_requirements and self.choices and all(
+            r.status == "cancelled" for r in self.choices.requirements.values())
+        needed = [] if all_cancelled else clarification_questions(self._active_intent())
         if needed:
             if self.clarification_rounds >= 3:
                 return {"status": "clarification_limit", "questions": needed}
@@ -1014,7 +1095,9 @@ class InteractiveShoppingSession:
                         "cart": dict(self.env.cart)}
             self.env.finish("interactive choices complete")
             return {"status": "complete", "cart": dict(self.env.cart),
-                    "total_cents": self.env.total_cents, "verification": verification}
+                    "total_cents": self.env.total_cents, "verification": verification,
+                    "cancelled_requirements": copy.deepcopy(self.cancelled_requirements),
+                    "completion_scope": "revised_user_target" if self.cancelled_requirements else "original_target"}
         return {"status": "round_limit", "rounds": self.rounds}
 
     def reconsider(self, requirement_ids: Sequence[str]) -> dict:
@@ -1024,6 +1107,8 @@ class InteractiveShoppingSession:
         ids = list(requirement_ids)
         if not ids or len(set(ids)) != len(ids) or any(rid not in self.choices.requirements for rid in ids):
             raise ValueError("Provide distinct known requirement IDs")
+        if any(self.choices.requirements[rid].status == "cancelled" for rid in ids):
+            raise ValueError("Cancelled needs cannot be silently reopened")
         for requirement_id in ids:
             requirement = self.choices.requirements[requirement_id]
             if requirement.rules and requirement.status == "substitution_declined":
@@ -1059,7 +1144,8 @@ class InteractiveShoppingSession:
                 "original_request": self.original_request, "intent_revisions": self.intent_revisions,
                 "pending_substitution_questions": self.pending_substitution_questions,
                 "pending_quantity_reviews": self.pending_quantity_reviews,
-                "fallback_when_primary_empty": self.fallback_when_primary_empty}
+                "fallback_when_primary_empty": self.fallback_when_primary_empty,
+                "cancelled_requirements": self.cancelled_requirements}
 
     @classmethod
     def from_checkpoint(cls, env, snapshot: Mapping, discovery=None, recommender=None) -> "InteractiveShoppingSession":
@@ -1077,6 +1163,7 @@ class InteractiveShoppingSession:
         session.pending_substitution_questions = copy.deepcopy(snapshot.get("pending_substitution_questions", []))
         session.pending_quantity_reviews = copy.deepcopy(snapshot.get("pending_quantity_reviews", []))
         session.fallback_when_primary_empty = bool(snapshot.get("fallback_when_primary_empty", False))
+        session.cancelled_requirements = copy.deepcopy(snapshot.get("cancelled_requirements", []))
         session.semantic_discovery = snapshot.get("semantic_discovery", False)
         session.pending_candidate_reviews = list(snapshot.get("pending_candidate_reviews") or [])
         session.rounds = snapshot["rounds"]

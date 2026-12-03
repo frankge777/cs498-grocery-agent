@@ -53,16 +53,22 @@ class LLMProviderError(RuntimeError):
 
 
 def create_llm(provider="deepseek", model=None, temperature=0.7, thinking=False,
-               reasoning_effort=None, timeout=180.0):
+               reasoning_effort=None, timeout=180.0, codex_http=False):
     """Keep provider selection explicit; never silently change a failed model."""
     if provider == "deepseek":
+        if codex_http:
+            raise ValueError("codex_http requires the codex-json provider")
         return DeepSeekClient(model=model or DEFAULT_MODEL, temperature=temperature,
                               thinking=thinking, reasoning_effort=reasoning_effort or "high", timeout=timeout)
-    if provider == "codex":
-        from .codex_llm import CodexCLIClient
+    if provider in {"codex", "codex-json"}:
+        from .codex_llm import CodexCLIClient, CodexJSONActionClient
         if thinking:
             raise ValueError("For Codex use reasoning_effort, not DeepSeek's thinking option")
-        return CodexCLIClient(model=model or "gpt-6-sol", reasoning_effort=reasoning_effort or "low", timeout=timeout)
+        client = CodexJSONActionClient if provider == "codex-json" else CodexCLIClient
+        if codex_http and provider != "codex-json":
+            raise ValueError("codex_http requires the codex-json provider")
+        return client(model=model or "gpt-6-sol", reasoning_effort=reasoning_effort or "low", timeout=timeout,
+                      **({"force_http": True} if codex_http else {}))
     raise ValueError(f"Unsupported provider: {provider}")
 
 

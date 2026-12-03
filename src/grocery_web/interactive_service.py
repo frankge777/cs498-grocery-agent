@@ -134,13 +134,14 @@ def resume(session_token: str, answers: Optional[Mapping] = None,
            signing_secret: Optional[str] = None, llm=None,
            recommendation_answer: Optional[Mapping] = None,
            substitution_answers: Optional[Mapping] = None,
-           quantity_review_answers: Optional[Mapping] = None, on_env=None) -> dict:
+           quantity_review_answers: Optional[Mapping] = None,
+           cancellation_answer: Optional[Mapping] = None, on_env=None) -> dict:
     """Continue a saved session after choices, or reopen budget-conflicting needs."""
     secret = _secret(signing_secret)
     payload = _decode(session_token, secret)
     if sum(value is not None for value in (answers, clarification_answers, candidate_review_answers,
                                            reconsider_requirement_ids, recommendation_answer,
-                                           substitution_answers, quantity_review_answers)) > 1:
+                                           substitution_answers, quantity_review_answers, cancellation_answer)) > 1:
         raise service.ServiceError("Provide only one kind of answer per request")
     env = service.build_env(payload["source"], payload["instruction"], payload["context"],
                             payload.get("zip_code"), payload.get("location_id"),
@@ -156,6 +157,11 @@ def resume(session_token: str, answers: Optional[Mapping] = None,
         session = InteractiveShoppingSession.from_checkpoint(env, payload["session"],
             ModelDiscovery(llm) if semantic else None,
             ModelBasketRecommender(llm) if payload["session"].get("selection_mode") == "recommend" else None)
+        if cancellation_answer is not None:
+            session.cancel_requirements(cancellation_answer)
+            result = session.advance()
+            metadata = {key: payload.get(key) for key in ("source", "instruction", "context", "location_id", "zip_code")}
+            return _response(env, session, result, metadata, secret)
         if session.pending_substitution_questions and substitution_answers is None:
             if any(v is not None for v in (answers, clarification_answers, candidate_review_answers,
                                            reconsider_requirement_ids, recommendation_answer, quantity_review_answers)):

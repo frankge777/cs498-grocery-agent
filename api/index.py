@@ -68,6 +68,7 @@ class InteractiveResumeRequest(BaseModel):
     recommendation_answer: Optional[Dict[str, Any]] = None
     substitution_answers: Optional[Dict[str, Any]] = None
     quantity_review_answers: Optional[Dict[str, Any]] = None
+    cancellation_answer: Optional[Dict[str, Any]] = None
 
 
 def _call(fn, *args, **kwargs):
@@ -138,7 +139,8 @@ def interactive_resume(request: InteractiveResumeRequest) -> dict:
                  reconsider_requirement_ids=request.reconsider_requirement_ids,
                  recommendation_answer=request.recommendation_answer,
                  substitution_answers=request.substitution_answers,
-                 quantity_review_answers=request.quantity_review_answers)
+                 quantity_review_answers=request.quantity_review_answers,
+                 cancellation_answer=request.cancellation_answer)
 
 
 def _ndjson(lines) -> StreamingResponse:
@@ -163,7 +165,8 @@ def interactive_stream_resume(request: InteractiveResumeRequest) -> StreamingRes
                           reconsider_requirement_ids=request.reconsider_requirement_ids,
                           recommendation_answer=request.recommendation_answer,
                           substitution_answers=request.substitution_answers,
-                          quantity_review_answers=request.quantity_review_answers))
+                          quantity_review_answers=request.quantity_review_answers,
+                          cancellation_answer=request.cancellation_answer))
 
 
 class RealCartPrepareRequest(BaseModel):

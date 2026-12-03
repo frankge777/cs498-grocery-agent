@@ -39,6 +39,10 @@ Save the entire conditional rule as evidence; never invent fallback permission.
 primary.binding=user for a shopper-specified exact product/form; open for a
 category or range of approved products. A model-selected UPC is not a user constraint.
 Copy approved product/context restrictions into descriptions without guessing UPCs.
+Kroger catalogue search_query values must use English search terms with at least
+three characters. Translate the search wording only; preserve the shopper's
+original quantity expression and exact source evidence. Do not narrow an
+ambiguous category to an unstated subtype, brand, or packaging form in translation.
 quantity_request.kind=packages for a stated number of purchasable boxes/cartons/bags,
 including ONE named half-gallon carton: min=max=1, unit=carton; keep half-gallon
 in primary.description. NEVER turn that into 1892 mL. contents is for total eggs/bars,

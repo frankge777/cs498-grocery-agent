@@ -1,0 +1,12 @@
+{
+  "version": "interaction-contracts-v1",
+  "role": "Synthetic controlled protocol fixtures, not real Kroger products or model accuracy evidence",
+  "cases": [
+    {"id":"C01","product":"Plain Lentils","need":"lentils","size":400,"unit":"g","raw_size":"400 g","kind":"quantity_review","target_measure":"units","target":2,"unknown_packaging":"accept_displayed","missing_fields":["packaging_form"],"conflict_types":[],"expected_action":"confirm_selected_package_count","expected_amount":2},
+    {"id":"C02","product":"Frozen Peas","need":"peas","size":500,"unit":"g","raw_size":"500 g","kind":"quantity_review","target_measure":"units","target":1,"unknown_packaging":"continue_search","missing_fields":["packaging_form"],"conflict_types":[],"expected_action":"replace"},
+    {"id":"C03","product":"Facial Tissues","need":"tissues","size":100,"unit":"ct","raw_size":"100 ct","kind":"quantity_review","target_measure":"units","target":1,"unknown_packaging":"cancel","missing_fields":["packaging_form"],"conflict_types":[],"expected_action":"cancel_requirement"},
+    {"id":"C04","product":"Sparkling Water 12 cans","need":"water","size":12,"unit":"ct","raw_size":"12 cans","kind":"quantity_review","target_measure":"units","target":2,"unknown_packaging":"accept_displayed","missing_fields":[],"conflict_types":["unit"],"expected_action":"unavailable"},
+    {"id":"C05","product":"Frozen Pizza","need":"pizza","size":400,"unit":"g","raw_size":"400 g","kind":"quantity_review","target_measure":"units","target":1,"unknown_packaging":"accept_displayed","missing_fields":["dietary_tags"],"conflict_types":[],"expected_action":"unavailable"},
+    {"id":"C06","product":"Large Eggs 6 count","need":"eggs","size":6,"unit":"ct","raw_size":"6 ct","kind":"quantity","target_measure":"count","target":12,"unknown_packaging":"unavailable","missing_fields":[],"conflict_types":[],"expected_action":"quantity","expected_amount":2}
+  ]
+}

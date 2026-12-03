@@ -66,6 +66,51 @@ codex login status
 旧 ReAct / Direct FC / ours 原生函数调用协议尚未适配到 CLI，参数不兼容时直接拒绝。
 若要在托管服务使用 GPT API，需另接正式 API 客户端和相应服务端凭证。
 
+### 显式 JSON 动作协议：与 baseline 一起运行
+
+新增的 `--provider codex-json` 使用 `CodexJSONActionClient`。它将原工具定义、
+完整对话和工具观察交给同一个隔离 CLI，要求输出
+`{"content":"Thought: ...","tool_calls":[{"name":"...","arguments":{}}]}`。
+程序将动作交还给原 agent 控制器执行；模型自身仍不能读文件或使用外部工具。
+ReAct 的观察循环、Direct FC 的两轮盲执行和旧 ours 的验证流程没有改写。
+当前协议是 `codex-json-actions-v3`，**不是原生 API function calling**，也不与旧的
+DeepSeek 成绩混为同一实验。原 `--provider codex` 的限制保持不变。
+
+```bash
+.venv/bin/python scripts/run_llm_experiments.py \
+  --provider codex-json --model gpt-5.6-luna --reasoning-effort low \
+  --dataset kroger --agents direct_fc react ours recommended \
+  --runs 1 --workers 4 --output-root results/luna_comparison_new_run
+```
+
+旧协议组 `ours / react / direct_fc` 使用相同工具、规则、用户回答与上限。
+`recommended` 额外获得选后数量回答和整篮确认，必须标成独立交互协议：
+其原始成功率不能直接证明最新设计优于 ReAct。此命令是在当前开发集复跑，
+不构成 held-out 验证；一次运行也不能证明跨运行稳定性。
+使用这一 provider 时，各方案的无效模型输出计入 agent failure，
+CLI 认证/连接/超时等 provider 故障仍单独报告。输出保存源码哈希、数据集哈希、
+模型请求名、reasoning effort 和轨迹。CLI 不报告可核对的 API 单价，费用保持 null。
+
+当前通道关闭 CLI 的 apps、plugins、浏览器、外部执行、skills、子代理等能力，
+每次用临时的 `model_instructions_file` 固定为纯推理后端指令，不加载编码代理基础提示。
+这仅作用于该临时 CLI 调用，不修改用户全局配置。外部工具/文件动作输出直接判为
+`inference_isolation_violation` agent failure，绝不能作为连接故障剔除后抬高成功率。
+早期通道校准记录保留为 aborted，不与正式运行合并。
+按官方事件定义，`item.type=error` 是非致命诊断，不等于顶层 `error` 或 `turn.failed`。
+仅在 CLI 成功完成、输出合法且没有外部动作时接受模型结果；非致命诊断仅记录数量和
+消息哈希，不记录可能涉及账户的原始诊断文字。致命事件、无效输出、越界动作仍分别处理。
+当前 CLI 还可能先发出顶层 `Reconnecting...` 通知，再成功返回完整结果。
+只在退出码为 0、恰有一个 `turn.completed`、输出合法且没有其他致命事件或外部动作时，
+将这一特定通知作为成功重连处理，并在轨迹记录次数；其余顶层错误仍拒绝。
+
+连接故障补跑使用 `scripts/retry_model_infrastructure.py`，原始记录保留在各方案的
+`initial_attempt/`，所有尝试保留在 `attempts.jsonl`。仅 `infra_failure=true` 可补跑，
+保留首个有效计分结果；已计分失败不再采样。2026-12-03 这轮的原始推理源码及数据
+保留于 `results/luna_comparison_20261203/main_final/source_snapshot/`。
+
+配置依据：[官方 Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference)。
+事件依据：[OpenAI Codex exec event schema](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs)。
+
 ## 如何解释结果
 
 这调用的是所指定的 GPT 模型，而不是让拥有开发历史的当前聊天代答。

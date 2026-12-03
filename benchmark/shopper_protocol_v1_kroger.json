@@ -1,0 +1,690 @@
+{
+  "protocol": "shared-shopper-v1",
+  "dataset_role": "development interaction protocol; not held-out",
+  "notes": "New explicit shopper policy, shared by all controllers. Quantities come from public-task-authored profiles, never evaluator UPC sets. Shopper accepts unknown outer packaging of the displayed product when package amount is independently determined; actual form conflicts, unknown contents and missing required labels are NOT authorized. Merchant facts remain unknown. Original tasks, profiles and results are unchanged.",
+  "basket_confirmation": "accept_displayed",
+  "profiles": {
+    "K01": [
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k01-need-1",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      }
+    ],
+    "K02": [
+      {
+        "words": [
+          "bread"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k02-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "count",
+        "min": 12,
+        "max": 12,
+        "profile_id": "k02-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "orange"
+        ],
+        "measure": "units",
+        "min": 4,
+        "max": 4,
+        "profile_id": "k02-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K03": [
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "count",
+        "min": 24,
+        "max": 24,
+        "profile_id": "k03-need-1",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K04": [
+      {
+        "words": [
+          "rice"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k04-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "penne"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k04-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k04-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "flour"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k04-need-4",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "sugar"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k04-need-5",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K05": [
+      {
+        "words": [
+          "oat",
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k05-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bread"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k05-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "count",
+        "min": 12,
+        "max": 12,
+        "profile_id": "k05-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K06": [
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k06-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k06-need-2",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      },
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "count",
+        "min": 12,
+        "max": 12,
+        "profile_id": "k06-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bread"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k06-need-4",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K07": [
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k07-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "tofu"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k07-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "sugar"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k07-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K08": [
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k08-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k08-need-2",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      },
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "count",
+        "min": 12,
+        "max": 12,
+        "profile_id": "k08-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bread"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k08-need-4",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K09": [
+      {
+        "words": [
+          "bar"
+        ],
+        "measure": "units",
+        "min": 4,
+        "max": 6,
+        "profile_id": "k09-need-1",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K10": [
+      {
+        "words": [
+          "tortilla"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k10-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bean"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k10-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "salsa"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k10-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "cheese"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k10-need-4",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K11": [
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k11-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k11-need-2",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      },
+      {
+        "words": [
+          "orange"
+        ],
+        "measure": "units",
+        "min": 3,
+        "max": 3,
+        "profile_id": "k11-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K12": [
+      {
+        "words": [
+          "tofu"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k12-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "rice"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k12-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "spinach"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k12-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K13": [
+      {
+        "words": [
+          "protein",
+          "powder"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k13-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "creatine"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k13-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bar"
+        ],
+        "measure": "units",
+        "min": 4,
+        "max": 4,
+        "profile_id": "k13-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "yogurt"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k13-need-4",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K14": [
+      {
+        "words": [
+          "rice"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k14-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "pasta"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k14-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "oats"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k14-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bean"
+        ],
+        "measure": "units",
+        "min": 3,
+        "max": 3,
+        "profile_id": "k14-need-4",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "flour"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k14-need-5",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K15": [
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k15-need-1",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      }
+    ],
+    "K16": [
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k16-need-1",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk",
+          "Planet Oat Original",
+          "Planet Oat"
+        ],
+        "substitution_scope": "One other product explicitly labeled dairy-free and nut-free."
+      }
+    ],
+    "K17": [
+      {
+        "words": [
+          "pasta"
+        ],
+        "exclude_words": [
+          "sauce"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k17-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "spaghetti"
+        ],
+        "exclude_words": [
+          "sauce"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k17-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "sauce"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k17-need-3",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K18": [
+      {
+        "words": [
+          "tortilla"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k18-need-1",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bean"
+        ],
+        "measure": "units",
+        "min": 2,
+        "max": 2,
+        "profile_id": "k18-need-2",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "salsa"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k18-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "cheese"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k18-need-4",
+        "unknown_packaging": "accept_displayed"
+      }
+    ],
+    "K19": [
+      {
+        "words": [
+          "coffee"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k19-need-1",
+        "unknown_packaging": "accept_displayed",
+        "substitution_scope": "Kroger Colombian Ground Coffee 11 oz"
+      },
+      {
+        "words": [
+          "milk"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k19-need-2",
+        "unknown_packaging": "accept_displayed",
+        "aliases": [
+          "soymilk",
+          "oatmilk"
+        ]
+      }
+    ],
+    "K20": [
+      {
+        "words": [
+          "pasta"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k20-need-1",
+        "unknown_packaging": "accept_displayed",
+        "substitution_scope": "Kroger Ditalini Pasta"
+      },
+      {
+        "words": [
+          "sauce"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k20-need-2",
+        "unknown_packaging": "accept_displayed",
+        "substitution_scope": "Kroger Tomato Basil Pasta Sauce"
+      },
+      {
+        "words": [
+          "carrot"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k20-need-3",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "bread"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k20-need-4",
+        "unknown_packaging": "accept_displayed"
+      },
+      {
+        "words": [
+          "eggs"
+        ],
+        "measure": "units",
+        "min": 1,
+        "max": 1,
+        "profile_id": "k20-need-5",
+        "unknown_packaging": "accept_displayed"
+      }
+    ]
+  }
+}
